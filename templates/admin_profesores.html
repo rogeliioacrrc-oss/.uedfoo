@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Profesores{% endblock %}
+
+{% block content %}
+<h2>Gestión de Profesores</h2>
+
+<div class="form-container">
+    <h3><i class="fas fa-chalkboard-teacher"></i> Registrar Nuevo Profesor</h3>
+
+    <form id="profesorForm" method="POST" action="{{ url_for('crear_profesor') }}" class="crud-form">
+
+        <h4 class="form-section-title">Datos Personales</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Nombres *</label>
+                <input type="text" name="nombre" required>
+            </div>
+
+            <div class="form-group">
+                <label>Apellidos *</label>
+                <input type="text" name="apellido" required>
+            </div>
+
+            <div class="form-group">
+                <label>Cédula *</label>
+                <input type="text" name="cedula" class="solo-numeros" required maxlength="10" minlength="10"
+                       placeholder="Ej: 0701234567">
+            </div>
+
+            <div class="form-group">
+                <label>Género *</label>
+                <select name="genero" required>
+                    <option value="">-- Seleccione --</option>
+                    <option value="Masculino">Masculino</option>
+                    <option value="Femenino">Femenino</option>
+                    <option value="Otro">Otro</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Fecha de Nacimiento</label>
+                <input type="date" name="fecha_nacimiento">
+            </div>
+
+            <div class="form-group">
+                <label>Contraseña Inicial *</label>
+                <input type="password" name="password" required autocomplete="new-password">
+            </div>
+        </div>
+
+        <h4 class="form-section-title">Contacto</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Correo Institucional *</label>
+                <input type="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Teléfono</label>
+                <input type="text" name="telefono" class="solo-numeros" maxlength="10" placeholder="Ej: 0987654321">
+            </div>
+
+            <div class="form-group">
+                <label>Dirección Domiciliaria</label>
+                <input type="text" name="direccion">
+            </div>
+        </div>
+
+        <h4 class="form-section-title">Formación Académica</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Título Profesional</label>
+                <input type="text" name="titulo_profesional">
+            </div>
+
+            <div class="form-group">
+                <label>Nivel de Formación</label>
+                <select name="nivel_formacion">
+                    <option value="">-- Seleccione --</option>
+                    <option value="Licenciatura">Superior</option>
+                    <option value="Maestría">Maestría</option>
+                    <option value="Doctorado">Doctorado</option>
+                    <option value="Tecnólogo">Tecnólogo</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Especialidad</label>
+                <input type="text" name="especialidad">
+            </div>
+        </div>
+
+        <h4 class="form-section-title">Datos Laborales</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Años de Experiencia</label>
+                <input type="number" name="experiencia_laboral" min="0">
+            </div>
+
+            <div class="form-group">
+                <label>Tipo de Contrato *</label>
+                <select name="tipo_contrato" required>
+                    <option value="">-- Seleccione --</option>
+                    <option value="Nombramiento">Nombramiento</option>
+                    <option value="Contrato">Contrato</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Fecha de Contratación</label>
+                <input type="date" name="fecha_contratacion">
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit" style="margin-top:25px;">
+            <i class="fas fa-save"></i> Guardar Profesor
+        </button>
+    </form>
+</div>
+
+<hr>
+
+<h3><i class="fas fa-users"></i> Plantilla Docente</h3>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Cédula</th>
+            <th>Docente</th>
+            <th>Especialidad</th>
+            <th>Tipo de Contrato</th>
+            <th>Contacto</th>
+            <th>Dirección</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in profesores %}
+        <tr>
+            <td>{{ p.cedula }}</td>
+            <td>{{ p.nombre }} {{ p.apellido }}</td>
+            <td>{{ p.especialidad or '-' }}</td>
+            <td>{{ p.tipo_contrato }}</td>
+            <td style="font-size: 0.9em;">
+                {{ p.email }}<br>
+                {{ p.telefono or '' }}
+            </td>
+            <td>{{ p.direccion or '-' }}</td>
+            <td style="display: flex; gap: 6px;">
+                <a href="{{ url_for('editar_profesor', id_profesor=p.id) }}" class="btn-edit" title="Editar">
+                    <i class="fas fa-pen"></i>
+                </a>
+                <form method="POST" action="{{ url_for('eliminar_profesor', id_profesor=p.id) }}" 
+                      onsubmit="return confirm('¿Está seguro de eliminar este profesor?');" style="display:inline;">
+                    <button type="submit" class="btn-delete" title="Eliminar">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" style="text-align:center;">No hay profesores registrados</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Seleccionamos todos los campos con la clase 'solo-numeros'
+    const inputsNumericos = document.querySelectorAll('.solo-numeros');
+
+    inputsNumericos.forEach(input => {
+        // Bloquear letras al escribir
+        input.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Bloquear letras al pegar texto
+        input.addEventListener('paste', function(e) {
+            const dataData = e.clipboardData.getData('text');
+            if (!/^\d+$/.test(dataData)) {
+                e.preventDefault();
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

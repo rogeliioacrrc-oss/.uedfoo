@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Padres de Familia{% endblock %}
+
+{% block content %}
+<h2>Gestión de Padres de Familia</h2>
+
+<div class="form-container">
+    <h3><i class="fas fa-user-tie"></i> Registrar Nuevo Representante</h3>
+
+    <form method="POST" action="{{ url_for('crear_representante') }}" class="crud-form" autocomplete="off">
+
+        <h4 class="form-section-title">Datos Personales</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label for="nombre">Nombres <span style="color:red">*</span></label>
+                <input type="text" id="nombre" name="nombre" placeholder="Nombres" required>
+            </div>
+
+            <div class="form-group">
+                <label for="apellido">Apellidos <span style="color:red">*</span></label>
+                <input type="text" id="apellido" name="apellido" placeholder="Apellidos" required>
+            </div>
+
+            <div class="form-group">
+                <label for="cedula">Cédula (Usuario de Login) <span style="color:red">*</span></label>
+                <input type="text" id="cedula" name="cedula"
+                       placeholder="Ej: 070..." required
+                       maxlength="10" minlength="10" 
+                       oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Contraseña Inicial <span style="color:red">*</span></label>
+                <input type="password" id="password" name="password"
+                       placeholder="Contraseña Inicial" required autocomplete="new-password">
+            </div>
+        </div>
+
+        <h4 class="form-section-title">Información de Contacto</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label for="email">Correo Electrónico <span style="color:red">*</span></label>
+                <input type="email" id="email" name="email" placeholder="Correo Electrónico" required>
+            </div>
+
+            <div class="form-group">
+                <label for="telefono">Teléfono / Celular</label>
+                <input type="tel" id="telefono" name="telefono" 
+                       placeholder="Ej: 099..." maxlength="10"
+                       oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+
+            <div class="form-group form-full">
+                <label for="direccion">Dirección domiciliaria</label>
+                <input type="text" id="direccion" name="direccion"
+                       placeholder="Ej: Barrio, calle principal, número de casa">
+            </div>
+        </div>
+
+        <h4 class="form-section-title">Información Adicional</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label for="parentesco">Parentesco <span style="color:red">*</span></label>
+                <select id="parentesco" name="parentesco" required>
+                    <option value="">-- Seleccione Parentesco --</option>
+                    <option value="Padre">Padre</option>
+                    <option value="Madre">Madre</option>
+                    <option value="Tío/a">Tío/a</option>
+                    <option value="Abuelo/a">Abuelo/a</option>
+                    <option value="Hermano/a">Hermano/a</option>
+                    <option value="Legal">Representante Legal</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="estado_civil">Estado civil</label>
+                <select id="estado_civil" name="estado_civil">
+                    <option value="">-- Seleccione --</option>
+                    <option value="Soltero">Soltero</option>
+                    <option value="Casado">Casado</option>
+                    <option value="Divorciado">Divorciado</option>
+                    <option value="Viudo">Viudo</option>
+                    <option value="Union Libre">Unión Libre</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="ocupacion">Ocupación / Profesión</label>
+                <input type="text" id="ocupacion" name="ocupacion"
+                       placeholder="Ej: Comerciante, Agricultor, Ingeniero">
+            </div>
+
+            <div class="form-group">
+                <label for="nivel_instruccion">Nivel de instrucción</label>
+                <select id="nivel_instruccion" name="nivel_instruccion">
+                    <option value="">-- Seleccione --</option>
+                    <option value="Primaria">Primaria</option>
+                    <option value="Secundaria">Secundaria</option>
+                    <option value="Bachillerato">Bachillerato</option>
+                    <option value="Superior">Educación Superior</option>
+                    <option value="Postgrado">Postgrado</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit" style="margin-top: 25px;">
+            <i class="fas fa-save"></i> Guardar Representante
+        </button>
+    </form>
+</div>
+
+<hr>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h3><i class="fas fa-users"></i> Directorio de Padres de Familia</h3>
+
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="tableSearch" placeholder="Buscar por nombre o cédula...">
+    </div>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Cédula</th>
+            <th>Nombre Completo</th>
+            <th>Parentesco</th>
+            <th>Contacto</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for rep in representantes %}
+        <tr>
+            <td>{{ rep.cedula }}</td>
+            <td>{{ rep.apellido }} {{ rep.nombre }}</td>
+            <td>{{ rep.parentesco or '-' }}</td>
+            <td>
+                <div><i class="fas fa-envelope"></i> {{ rep.email }}</div>
+                {% if rep.telefono %}
+                <div><i class="fas fa-phone"></i> {{ rep.telefono }}</div>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{{ url_for('editar_representante', id_representante=rep.id) }}" class="btn-edit">
+                    <i class="fas fa-pen"></i>
+                </a>
+                <form method="POST"
+                      action="{{ url_for('eliminar_representante', id_representante=rep.id) }}"
+                      style="display:inline;"
+                      onsubmit="return confirm('¿Eliminar representante?');">
+                    <button type="submit" class="btn-delete">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" style="text-align:center;">No hay representantes registrados.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+document.getElementById('tableSearch').addEventListener('keyup', function () {
+    let value = this.value.toLowerCase();
+    document.querySelectorAll('.data-table tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(value) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

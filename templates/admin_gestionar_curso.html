@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Gestionar Curso: {{ curso.grado }}{% endblock %}
+
+{% block content %}
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+            <h2 style="margin-bottom: 5px;"><i class="fas fa-tasks"></i> Gestionar Curso: {{ curso.grado }}</h2>
+            <span class="badge-info"><i class="fas fa-calendar-alt"></i> {{ curso.anio_lectivo }}</span>
+        </div>
+        
+        <a href="{{ url_for('admin_cursos') }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Volver a Cursos
+        </a>
+    </div>
+    
+    <hr>
+
+    <div class="gestion-grid">
+        
+        <div class="gestion-card">
+            <div class="card-header-blue">
+                <h3><i class="fas fa-user-plus"></i> Inscribir Estudiante</h3>
+            </div>
+            <div class="card-body">
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">
+                    Seleccione un estudiante de la lista para matricularlo en este curso.
+                </p>
+                
+                <form method="POST" action="{{ url_for('asignar_estudiante_curso', id_curso=curso.id) }}">
+                    <label style="font-weight: bold; font-size: 0.9rem;">Estudiantes Disponibles:</label>
+                    
+                    <select name="id_estudiante" required class="select-full">
+                        <option value="">-- Buscar por nombre --</option>
+                        {% for est in estudiantes_disponibles %}
+                            <option value="{{ est.id }}">{{ est.apellido }} {{ est.nombre }} ({{ est.cedula }})</option>
+                        {% else %}
+                            <option disabled>No hay estudiantes sin asignar</option>
+                        {% endfor %}
+                    </select>
+                    
+                    <button type="submit" class="btn-submit-full">
+                        <i class="fas fa-plus-circle"></i> Inscribir al Curso
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="gestion-card">
+            <div class="card-header-gray">
+                <h3>
+                    <i class="fas fa-users"></i> Estudiantes Inscritos 
+                    <span class="badge-count">{{ estudiantes_en_curso|length }}</span>
+                </h3>
+            </div>
+            
+            <div class="card-body-scroll">
+                <ul class="lista-estudiantes">
+                    {% for est in estudiantes_en_curso %}
+                    <li>
+                        <div class="estudiante-info">
+                            <i class="fas fa-user-graduate" style="color: #1976d2; margin-right: 10px;"></i>
+                            <div>
+                                <strong>{{ est.apellido }} {{ est.nombre }}</strong>
+                                <br>
+                                <span style="font-size: 0.8em; color: #888;">{{ est.cedula }}</span>
+                            </div>
+                        </div>
+                        
+                        <form method="POST" action="{{ url_for('remover_estudiante_curso', id_curso=curso.id, id_estudiante=est.id) }}" 
+                              onsubmit="return confirm('¿Estás seguro de quitar a {{ est.nombre }} de este curso?');">
+                            <button type="submit" class="btn-delete-small" title="Remover del curso">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </form>
+                    </li>
+                    {% else %}
+                    <li style="justify-content: center; color: #999; padding: 40px; text-align: center; flex-direction: column;">
+                        <i class="fas fa-folder-open" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                        <p>Este curso aún no tiene estudiantes.</p>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <style>
+        /* Badges del encabezado */
+        .badge-info {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            margin-right: 5px;
+            border: 1px solid #bbdefb;
+        }
+
+        /* Botón Volver */
+        .btn-back {
+            background-color: #6c757d;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+        .btn-back:hover { background-color: #545b62; color: white; }
+
+        /* Grid Layout */
+        .gestion-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Mitad y mitad */
+            gap: 30px;
+            margin-top: 20px;
+        }
+        @media (max-width: 768px) {
+            .gestion-grid { grid-template-columns: 1fr; } /* Una columna en celular */
+        }
+
+        /* Tarjetas */
+        .gestion-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden; /* Para que el header no se salga */
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .card-header-blue { background-color: #e3f2fd; padding: 15px 20px; border-bottom: 1px solid #bbdefb; }
+        .card-header-blue h3 { margin: 0; color: #1565c0; font-size: 1.1rem; }
+
+        .card-header-gray { background-color: #f8f9fa; padding: 15px 20px; border-bottom: 1px solid #e9ecef; display: flex; justify-content: space-between; align-items: center; }
+        .card-header-gray h3 { margin: 0; color: #495057; font-size: 1.1rem; }
+
+        .card-body { padding: 20px; }
+        .card-body-scroll { padding: 0; max-height: 450px; overflow-y: auto; }
+
+        /* Badge contador */
+        .badge-count {
+            background-color: #6c757d;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+
+        /* Inputs y Botones */
+        .select-full {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        .btn-submit-full {
+            width: 100%;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-submit-full:hover { background-color: #218838; }
+
+        /* Lista de Estudiantes */
+        .lista-estudiantes { list-style: none; margin: 0; padding: 0; }
+        .lista-estudiantes li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .lista-estudiantes li:hover { background-color: #f1f8ff; }
+
+        .estudiante-info { display: flex; align-items: center; }
+
+        .btn-delete-small {
+            background-color: white;
+            color: #dc3545;
+            border: 1px solid #dc3545;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .btn-delete-small:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Curso{% endblock %}
+
+{% block content %}
+    <h2><i class="fas fa-pen"></i> Editar Curso: {{ curso.grado }}</h2>
+    
+    <div class="form-container">
+        <form method="POST" action="{{ url_for('editar_curso', id_curso=curso.id) }}" class="crud-form">
+            
+            <h4 class="form-section-title">Datos del Curso</h4>
+
+            <div class="form-row">
+                <div style="width: 100%;">
+                    <label class="form-label">Grado / Nivel:</label>
+                    <input type="text" name="grado" placeholder="Ej. Primero de Básica" required value="{{ curso.grado }}">
+                </div>
+
+                <div style="width: 100%;">
+                    <label class="form-label">Año Lectivo:</label>
+                    <input type="text" name="anio_lectivo" placeholder="Ej. 2024-2025" required value="{{ curso.anio_lectivo }}">
+                </div>
+            </div>
+            
+            <h4 class="form-section-title">Configuración Académica</h4>
+
+            <div class="form-row">
+                <div style="width: 100%;">
+                    <label class="form-label">Profesor Titular (Tutor):</label>
+                    <select name="profesor_titular_id">
+                        <option value="">-- Sin asignar --</option>
+                        {% for prof in profesores %}
+                            <option value="{{ prof.id }}" {% if prof.id == curso.profesor_titular_id %}selected{% endif %}>
+                                {{ prof.nombre_completo }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div style="margin-top: 1.5rem; display: flex; gap: 10px;">
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-save"></i> Guardar Cambios
+                </button>
+                
+                <a href="{{ url_for('admin_cursos') }}" class="btn-cancel">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

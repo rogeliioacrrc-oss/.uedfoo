@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de Control{% endblock %}
+
+{% block content %}
+    <h2 style="font-size: 2rem; margin-bottom: 5px;"><i class="fas fa-cog"></i> Panel de Control</h2>
+    <p style="color: #666; margin-bottom: 25px;">Bienvenido, Administrador. Seleccione un módulo para comenzar a trabajar.</p>
+
+    <div class="dashboard-grid-3">
+
+        <div class="dashboard-card module-courses"> 
+            <i class="fas fa-book dashboard-icon"></i>
+            <h3 class="card-module-title">Cursos</h3>
+            <p class="card-description">Gestionar grados, paralelos y tutores.</p>
+            <a href="{{ url_for('admin_cursos') }}" class="btn-dashboard-module">
+                Ir a Cursos &rarr;
+            </a>
+        </div>
+
+        <div class="dashboard-card module-subjects">
+            <i class="fas fa-atlas dashboard-icon"></i>
+            <h3 class="card-module-title">Asignaturas</h3>
+            <p class="card-description">Materias y asignación de carga horaria.</p>
+            <a href="{{ url_for('admin_asignaturas') }}" class="btn-dashboard-module">
+                Ir a Asignaturas &rarr;
+            </a>
+        </div>
+
+        <div class="dashboard-card module-teachers">
+            <i class="fas fa-chalkboard-teacher dashboard-icon"></i>
+            <h3 class="card-module-title">Profesores</h3>
+            <p class="card-description">Registro de docentes y perfiles.</p>
+            <a href="{{ url_for('admin_profesores') }}" class="btn-dashboard-module">
+                Ir a Profesores &rarr;
+            </a>
+        </div>
+        
+        <div class="dashboard-card module-students">
+            <i class="fas fa-user-graduate dashboard-icon"></i>
+            <h3 class="card-module-title">Alumnos</h3>
+            <p class="card-description">Matrícula, datos personales y asignaciones.</p>
+            <a href="{{ url_for('admin_estudiantes') }}" class="btn-dashboard-module">
+                Ir a Alumnos &rarr;
+            </a>
+        </div>
+        
+        <div class="dashboard-card module-parents">
+            <i class="fas fa-users dashboard-icon"></i>
+            <h3 class="card-module-title">Padres/Representantes</h3>
+            <p class="card-description">Registro y asociación de apoderados.</p>
+            <a href="{{ url_for('admin_representantes') }}" class="btn-dashboard-module">
+                Ir a Padres &rarr;
+            </a>
+        </div>
+        
+        <div class="dashboard-card module-alerts">
+            <i class="fas fa-bell dashboard-icon"></i>
+            <h3 class="card-module-title">Avisos</h3>
+            <p class="card-description">Monitor general de notificaciones.</p>
+            <a href="{{ url_for('admin_notificaciones') }}" class="btn-dashboard-module">
+                Ir a Avisos &rarr;
+            </a>
+        </div>
+
+    </div>
+
+    <div style="margin-top: 50px; padding: 20px 0; background-color: #000; color: #fff; text-align: center; font-size: 0.9rem; border-radius: 4px;">
+        <p>&copy; 2025 UEDFOO. Todos los derechos reservados.</p>
+    </div>
+{% endblock %}

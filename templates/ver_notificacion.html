@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Notificación | UEDFOO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f7f9fb; }
+        .gradient-header { background: linear-gradient(135deg, #003366 0%, #004080 100%); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+    
+    <header class="text-white shadow-md gradient-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <img src="{{ url_for('static', filename='images/ICONO.png') }}" alt="Logo UEDFOO" 
+                     class="h-12 w-12 bg-white rounded-full p-1 object-contain">
+                <div class="flex flex-col">
+                    <span class="text-xl font-bold tracking-wider leading-tight">UEDFOO</span>
+                    <span class="text-xs font-light opacity-90 uppercase tracking-widest">Detalle de Notificación</span>
+                </div>
+            </div>
+            <nav class="flex items-center space-x-4">
+                <a href="{{ url_for('dashboard_router') }}" class="text-sm font-medium hover:text-blue-200 transition">← Volver al Panel</a>
+                <a href="{{ url_for('logout') }}" class="px-4 py-2 bg-red-600 rounded text-sm font-bold hover:bg-red-700 transition shadow-sm">Salir</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="space-y-3 mb-6">
+                {% for category, message in messages %}
+                    <div class="p-4 rounded-lg text-white font-medium shadow-md flex justify-between items-center
+                        {% if category == 'success' %}bg-green-500{% elif category == 'danger' %}bg-red-500{% else %}bg-blue-500{% endif %}">
+                        <div class="flex items-center">
+                            <i class="fas {% if category == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %} mr-3"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                        <button onclick="this.parentElement.remove()" class="text-white hover:opacity-75 text-2xl">&times;</button>
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+            <div class="p-6 md:p-8 border-b border-gray-100">
+                <div class="flex flex-col md:flex-row justify-between items-start gap-4 mb-4">
+                    <h2 class="text-3xl font-extrabold text-[#003366] leading-tight">{{ notificacion.titulo }}</h2>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold text-white shadow-sm whitespace-nowrap
+                        {% if notificacion.tipo == 'Urgente / Reunión' %}bg-red-600
+                        {% elif notificacion.tipo == 'Recordatorio de Tarea' %}bg-yellow-500 text-black
+                        {% elif notificacion.tipo == 'Evento / Actividad' %}bg-green-600
+                        {% else %}bg-blue-600{% endif %}">
+                        {{ notificacion.tipo }}
+                    </span>
+                </div>
+                <p class="text-sm text-gray-500">
+                    <i class="far fa-user-circle mr-1"></i> Enviado por: <strong class="text-gray-800">{{ notificacion.creador }}</strong>
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x border-b bg-gray-50">
+                <div class="p-5 text-center">
+                    <p class="text-[10px] uppercase font-bold text-gray-400 tracking-widest mb-1">Publicado</p>
+                    <p class="text-sm font-semibold text-gray-700">{{ notificacion.fecha_creacion }}</p>
+                </div>
+                <div class="p-5 text-center">
+                    <p class="text-[10px] uppercase font-bold text-gray-400 tracking-widest mb-1">Fecha Evento</p>
+                    <p class="text-sm font-semibold text-gray-700">{{ notificacion.fecha_hora or 'Sin fecha' }}</p>
+                </div>
+                <div class="p-5 text-center">
+                    <p class="text-[10px] uppercase font-bold text-gray-400 tracking-widest mb-1">Ubicación</p>
+                    <p class="text-sm font-semibold text-gray-700">{{ notificacion.lugar if notificacion.lugar else 'No definido' }}</p>
+                </div>
+            </div>
+
+            <div class="p-6 md:p-8">
+                <h3 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Mensaje Institucional</h3>
+                <div class="prose max-w-none text-gray-700 bg-gray-50 p-6 rounded-xl border border-gray-100 whitespace-pre-wrap leading-relaxed">
+                    {{ notificacion.descripcion }}
+                </div>
+            </div>
+
+            {% if session['rol'] in ['estudiante', 'representante'] %}
+                <div class="p-6 md:p-8 bg-slate-50 border-t">
+                    <h3 class="text-xl font-bold text-[#003366] mb-6 flex items-center">
+                        <i class="fas fa-edit mr-2 text-blue-500"></i> Tu Respuesta de Asistencia
+                    </h3>
+
+                    <form action="{{ url_for('guardar_respuesta') }}" method="POST" class="space-y-6">
+                        <input type="hidden" name="notificacion_id" value="{{ notificacion.id }}">
+                        
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <label class="relative flex-1 group">
+                                <input type="radio" name="estado_respuesta" value="asistira" class="peer sr-only" required 
+                                    {% if respuesta_usuario and respuesta_usuario.estado_respuesta == 'asistira' %}checked{% endif %}>
+                                <div class="p-4 rounded-xl border-2 border-gray-200 bg-white transition-all 
+                                            peer-checked:border-green-500 peer-checked:bg-green-50 group-hover:border-green-300 flex items-center justify-center cursor-pointer">
+                                    <i class="fas fa-check-circle mr-2 opacity-0 peer-checked:opacity-100 text-green-600"></i>
+                                    <span class="font-bold text-gray-600 peer-checked:text-green-700">Sí, asistiré</span>
+                                </div>
+                            </label>
+
+                            <label class="relative flex-1 group">
+                                <input type="radio" name="estado_respuesta" value="no_asistira" class="peer sr-only" 
+                                    {% if respuesta_usuario and respuesta_usuario.estado_respuesta == 'no_asistira' %}checked{% endif %}>
+                                <div class="p-4 rounded-xl border-2 border-gray-200 bg-white transition-all 
+                                            peer-checked:border-red-500 peer-checked:bg-red-50 group-hover:border-red-300 flex items-center justify-center cursor-pointer">
+                                    <i class="fas fa-times-circle mr-2 opacity-0 peer-checked:opacity-100 text-red-600"></i>
+                                    <span class="font-bold text-gray-600 peer-checked:text-red-700">No podré asistir</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-2 ml-1">Observación Adicional:</label>
+                            <textarea name="observacion" rows="3" 
+                                class="w-full p-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-gray-700"
+                                placeholder="Escribe aquí si necesitas informar algo adicional...">{{ respuesta_usuario.observacion if respuesta_usuario else '' }}</textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 bg-[#003366] text-white font-extrabold rounded-xl shadow-lg hover:bg-blue-800 transform transition active:scale-[0.98]">
+                            <i class="fas fa-paper-plane mr-2"></i> 
+                            {{ 'ACTUALIZAR MI RESPUESTA' if respuesta_usuario else 'ENVIAR RESPUESTA' }}
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+
+            {% if session['rol'] in ['profesor', 'administrador'] %}
+                <div class="p-6 md:p-8 bg-gray-50 border-t">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+                        <h3 class="text-2xl font-extrabold text-[#003366] tracking-tight">
+                            <i class="fas fa-clipboard-check mr-2 text-blue-600"></i> Seguimiento de Respuestas
+                        </h3>
+                        
+                        <div class="flex flex-wrap gap-3">
+                            <div class="bg-white border-b-4 border-green-500 px-5 py-3 rounded-xl shadow-sm text-center min-w-[100px]">
+                                <p class="text-[10px] uppercase font-black text-gray-400 tracking-widest">Asistirán</p>
+                                <p class="text-2xl font-black text-green-600">
+                                    {{ respuestas_completas | selectattr('estado_respuesta', 'equalto', 'asistira') | list | length }}
+                                </p>
+                            </div>
+                            <div class="bg-white border-b-4 border-red-500 px-5 py-3 rounded-xl shadow-sm text-center min-w-[100px]">
+                                <p class="text-[10px] uppercase font-black text-gray-400 tracking-widest">No Irán</p>
+                                <p class="text-2xl font-black text-red-600">
+                                    {{ respuestas_completas | selectattr('estado_respuesta', 'equalto', 'no_asistira') | list | length }}
+                                </p>
+                            </div>
+                            <div class="bg-white border-b-4 border-blue-500 px-5 py-3 rounded-xl shadow-sm text-center min-w-[100px]">
+                                <p class="text-[10px] uppercase font-black text-gray-400 tracking-widest">Total</p>
+                                <p class="text-2xl font-black text-blue-600">{{ respuestas_completas|length }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if respuestas_completas %}
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            
+                            <div class="space-y-4">
+                                <h4 class="text-xs font-black text-blue-600 uppercase tracking-widest flex items-center border-b-2 border-blue-100 pb-2">
+                                    <i class="fas fa-user-graduate mr-2"></i> Estudiantes
+                                </h4>
+                                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                                    <table class="w-full text-left text-sm table-fixed">
+                                        <thead class="bg-gray-50 border-b">
+                                            <tr>
+                                                <th class="w-2/3 px-4 py-3 font-bold text-gray-400 text-[10px] uppercase">Nombre y Mensaje</th>
+                                                <th class="w-1/3 px-4 py-3 font-bold text-gray-400 text-[10px] uppercase text-center">Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-50">
+                                            {% set f_est = [] %}
+                                            {% for r in respuestas_completas if r.tipo_usuario == 'estudiante' %}
+                                                {% set _ = f_est.append(1) %}
+                                                <tr class="hover:bg-blue-50/40 transition">
+                                                    <td class="px-4 py-4">
+                                                        <div class="font-bold text-gray-800 mb-1">{{ r.nombre }} {{ r.apellido }}</div>
+                                                        <div class="text-[11px] text-gray-500 italic bg-gray-50 p-2 rounded border border-gray-100 leading-snug">
+                                                            {{ r.observacion if r.observacion else 'Sin comentarios' }}
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-4 py-4 text-center align-top">
+                                                        <span class="px-2 py-1 text-[9px] font-black rounded-lg border
+                                                            {{ 'bg-green-100 text-green-700 border-green-200' if r.estado_respuesta == 'asistira' else 'bg-red-100 text-red-700 border-red-200' }}">
+                                                            {{ r.estado_respuesta | upper }}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4">
+                                <h4 class="text-xs font-black text-purple-600 uppercase tracking-widest flex items-center border-b-2 border-purple-100 pb-2">
+                                    <i class="fas fa-user-tie mr-2"></i> Representantes
+                                </h4>
+                                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                                    <table class="w-full text-left text-sm table-fixed">
+                                        <thead class="bg-gray-50 border-b">
+                                            <tr>
+                                                <th class="w-2/3 px-4 py-3 font-bold text-gray-400 text-[10px] uppercase">Nombre y Mensaje</th>
+                                                <th class="w-1/3 px-4 py-3 font-bold text-gray-400 text-[10px] uppercase text-center">Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-50">
+                                            {% set f_rep = [] %}
+                                            {% for r in respuestas_completas if r.tipo_usuario == 'representante' %}
+                                                {% set _ = f_rep.append(1) %}
+                                                <tr class="hover:bg-purple-50/40 transition">
+                                                    <td class="px-4 py-4">
+                                                        <div class="font-bold text-gray-800 mb-1">{{ r.nombre }} {{ r.apellido }}</div>
+                                                        <div class="text-[11px] text-gray-500 italic bg-gray-50 p-2 rounded border border-gray-100 leading-snug">
+                                                            {{ r.observacion if r.observacion else 'Sin comentarios' }}
+                                                        </div>
+                                                    </td>
+                                                    <td class="px-4 py-4 text-center align-top">
+                                                        <span class="px-2 py-1 text-[9px] font-black rounded-lg border
+                                                            {{ 'bg-green-100 text-green-700 border-green-200' if r.estado_respuesta == 'asistira' else 'bg-red-100 text-red-700 border-red-200' }}">
+                                                            {{ r.estado_respuesta | upper }}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-12 bg-white rounded-xl border border-dashed border-gray-300">
+                            <i class="fas fa-users-slash text-gray-300 text-4xl mb-4"></i>
+                            <p class="text-gray-500 font-medium">Aún no se han recibido respuestas.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer class="bg-gray-900 text-white py-8 w-full mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm opacity-50">&copy; 2025 UEDFOO.</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Representante{% endblock %}
+
+{% block content %}
+<h2><i class="fas fa-user-tie"></i> Editar Representante: {{ representante.nombre }} {{ representante.apellido }}</h2>
+
+<div class="form-container">
+    <form id="editForm" method="POST" action="{{ url_for('editar_representante', id_representante=id_representante) }}" class="crud-form">
+
+        <h4 class="form-section-title">Datos Personales</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Nombres</label>
+                <input type="text" name="nombre" value="{{ representante.nombre }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Apellidos</label>
+                <input type="text" name="apellido" value="{{ representante.apellido }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Cédula</label>
+                <input type="text" id="cedula" name="cedula" value="{{ representante.cedula }}" required
+                       maxlength="10" minlength="10"
+                       class="validate-number">
+            </div>
+        </div>
+
+        <h4 class="form-section-title">Contacto y Ubicación</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Correo Electrónico</label>
+                <input type="email" name="email" value="{{ representante.email }}" required>
+            </div>
+            <div class="form-group">
+                <label>Teléfono</label>
+                <input type="text" id="telefono" name="telefono" value="{{ representante.telefono or '' }}" 
+                       maxlength="10" class="validate-number">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label>Dirección Domiciliaria</label>
+            <input type="text" name="direccion" value="{{ representante.direccion or '' }}">
+        </div>
+
+        <h4 class="form-section-title">Información Adicional</h4>
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Parentesco (Actual: {{ representante.parentesco }})</label>
+                <select name="parentesco" required>
+                    <option value="Padre" {% if representante.parentesco == 'Padre' %}selected{% endif %}>Padre</option>
+                    <option value="Madre" {% if representante.parentesco == 'Madre' %}selected{% endif %}>Madre</option>
+                    <option value="Tío/a" {% if representante.parentesco == 'Tío/a' %}selected{% endif %}>Tío/a</option>
+                    <option value="Abuelo/a" {% if representante.parentesco == 'Abuelo/a' %}selected{% endif %}>Abuelo/a</option>
+                    <option value="Hermano/a" {% if representante.parentesco == 'Hermano/a' %}selected{% endif %}>Hermano/a</option>
+                    <option value="Legal" {% if representante.parentesco == 'Legal' %}selected{% endif %}>Representante Legal</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Estado Civil (Actual: {{ representante.estado_civil }})</label>
+                <select name="estado_civil">
+                    <option value="">-- Seleccione --</option>
+                    <option value="Soltero" {% if representante.estado_civil == 'Soltero' %}selected{% endif %}>Soltero</option>
+                    <option value="Casado" {% if representante.estado_civil == 'Casado' %}selected{% endif %}>Casado</option>
+                    <option value="Divorciado" {% if representante.estado_civil == 'Divorciado' %}selected{% endif %}>Divorciado</option>
+                    <option value="Viudo" {% if representante.estado_civil == 'Viudo' %}selected{% endif %}>Viudo</option>
+                    <option value="Union Libre" {% if representante.estado_civil == 'Union Libre' %}selected{% endif %}>Unión Libre</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Ocupación</label>
+                <input type="text" name="ocupacion" value="{{ representante.ocupacion or '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label>Nivel de Instrucción</label>
+                <select name="nivel_instruccion">
+                    <option value="">-- Seleccione --</option>
+                    <option value="Primaria" {% if representante.nivel_instruccion == 'Primaria' %}selected{% endif %}>Primaria</option>
+                    <option value="Secundaria" {% if representante.nivel_instruccion == 'Secundaria' %}selected{% endif %}>Secundaria</option>
+                    <option value="Bachillerato" {% if representante.nivel_instruccion == 'Bachillerato' %}selected{% endif %}>Bachillerato</option>
+                    <option value="Superior" {% if representante.nivel_instruccion == 'Superior' %}selected{% endif %}>Educación Superior</option>
+                    <option value="Postgrado" {% if representante.nivel_instruccion == 'Postgrado' %}selected{% endif %}>Postgrado</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="seccion-botones" style="display: flex; gap: 10px; margin-top: 20px;">
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-save"></i> Guardar Cambios
+            </button>
+            <a href="{{ url_for('admin_representantes') }}" class="btn-cancel">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const numericos = document.querySelectorAll('.validate-number');
+    
+    numericos.forEach(input => {
+        input.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    });
+
+    document.getElementById('editForm').addEventListener('submit', function(e) {
+        const cedula = document.getElementById('cedula').value;
+        const telefono = document.getElementById('telefono').value;
+
+        if (cedula.length !== 10) {
+            alert('La cédula debe tener exactamente 10 dígitos.');
+            e.preventDefault();
+            return;
+        }
+
+        if (telefono.length > 0 && telefono.length < 9) {
+            alert('Por favor ingrese un número de teléfono válido.');
+            e.preventDefault();
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}

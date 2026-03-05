@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Estudiantes{% endblock %}
+
+{% block content %}
+<h2>Gestión de Estudiantes</h2>
+
+<div class="form-container">
+    <h3><i class="fas fa-user-plus"></i> Matricular Nuevo Estudiante</h3>
+
+    <form method="POST" action="{{ url_for('crear_estudiante') }}" class="crud-form" autocomplete="off">
+        <h4 class="form-section-title">Datos Personales</h4>
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label for="cedula">Cédula (Usuario) <span style="color:red">*</span></label>
+                <input type="text" id="cedula" name="cedula" class="solo-numeros"
+                       placeholder="Ej: 0701234567" required maxlength="10">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Contraseña Inicial <span style="color:red">*</span></label>
+                <input type="password" id="password" name="password" required autocomplete="new-password">
+            </div>
+
+            <div class="form-group">
+                <label for="nombre">Nombres <span style="color:red">*</span></label>
+                <input type="text" id="nombre" name="nombre" required>
+            </div>
+
+            <div class="form-group">
+                <label for="apellido">Apellidos <span style="color:red">*</span></label>
+                <input type="text" id="apellido" name="apellido" required>
+            </div>
+
+            <div class="form-group">
+                <label for="fecha_nacimiento">Fecha de Nacimiento <span style="color:red">*</span></label>
+                <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" required>
+            </div>
+
+            <div class="form-group">
+                <label for="direccion">Dirección Domiciliaria <span style="color:red">*</span></label>
+                <input type="text" id="direccion" name="direccion" required>
+            </div>
+        </div>
+
+        <h4 class="form-section-title">Contacto y Matrícula</h4>
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label for="email">Correo Electrónico <span style="color:red">*</span></label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="representante_input">Representante <span style="color:red">*</span></label>
+                <input type="text" id="representante_input" list="lista_representantes" 
+                       placeholder="Escriba apellido o cédula..." required>
+                <datalist id="lista_representantes">
+                    {% for rep in representantes %}
+                    <option data-id="{{ rep['id'] }}" 
+                            value="{{ rep['apellido'] }} {{ rep['nombre'] }} (C.I: {{ rep['cedula'] }})">
+                    </option>
+                    {% endfor %}
+                </datalist>
+                <input type="hidden" id="id_representante" name="id_representante" required>
+            </div>
+
+            <div class="form-group">
+                <label for="curso_id">Asignar a Curso (Opcional)</label>
+                <select id="curso_id" name="curso_id">
+                    <option value="">-- Sin asignar --</option>
+                    {% for curso in cursos %}
+                        <option value="{{ curso['id'] }}">
+                            {{ curso['grado'] }} ({{ curso['anio_lectivo'] }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit" style="margin-top:25px;">
+            <i class="fas fa-save"></i> Guardar Estudiante
+        </button>
+    </form>
+</div>
+
+<hr>
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <h3><i class="fas fa-users"></i> Listado de Estudiantes</h3>
+    <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="tableSearch" placeholder="Buscar estudiante...">
+    </div>
+</div>
+
+{% for grado, lista in estudiantes_agrupados.items() %}
+<div class="grado-container" style="margin-bottom: 2rem;">
+    <h4 style="background: #f8f9fa; padding: 10px; border-left: 4px solid #007bff; color: #333; display: flex; justify-content: space-between;">
+        <span><i class="fas fa-graduation-cap"></i> {{ grado | capitalize }}</span>
+        <span style="font-size: 0.8em; color: #666;">Total: {{ lista|length }}</span>
+    </h4>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Cédula</th>
+                <th>Estudiante</th>
+                <th>Dirección</th>
+                <th>Representante</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for est in lista %}
+            <tr>
+                <td>{{ est['cedula'] }}</td>
+                <td style="font-weight: 500;">{{ est['apellido'] }} {{ est['nombre'] }}</td>
+                <td>{{ est['direccion'] or 'N/A' }}</td>
+                <td>{{ est['nombre_representante'] or 'N/A' }}</td>
+                <td style="white-space: nowrap;">
+                    <a href="{{ url_for('editar_estudiante', id_estudiante=est['id']) }}" class="btn-edit" title="Editar">
+                        <i class="fas fa-pen"></i>
+                    </a>
+                    <form method="POST" action="{{ url_for('eliminar_estudiante', id_estudiante=est['id']) }}"
+                          style="display:inline;" onsubmit="return confirm('¿Eliminar estudiante?');">
+                        <button type="submit" class="btn-delete" title="Eliminar">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    <div style="text-align:center; padding:3rem; color: #666;">
+        <i class="fas fa-info-circle"></i> No hay estudiantes matriculados.
+    </div>
+{% endfor %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 1. Bloqueo de letras en Cédula
+    const cedulaInput = document.getElementById('cedula');
+    cedulaInput.addEventListener('input', function() {
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+
+    // 2. Buscador en tiempo real entre todos los grados
+    document.getElementById('tableSearch').addEventListener('keyup', function () {
+        const value = this.value.toLowerCase();
+        document.querySelectorAll('.data-table tbody tr').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(value) ? '' : 'none';
+        });
+        // Ocultar el título del grado si no hay filas visibles
+        document.querySelectorAll('.grado-container').forEach(container => {
+            const hasVisibleRows = Array.from(container.querySelectorAll('tbody tr')).some(tr => tr.style.display !== 'none');
+            container.style.display = hasVisibleRows ? '' : 'none';
+        });
+    });
+
+    // 3. Lógica de Datalist para Representante
+    document.getElementById('representante_input').addEventListener('input', function () {
+        const input = this.value;
+        const options = document.querySelectorAll('#lista_representantes option');
+        const hiddenInput = document.getElementById('id_representante');
+        let encontrado = false;
+
+        options.forEach(option => {
+            if (option.value === input) {
+                hiddenInput.value = option.dataset.id;
+                encontrado = true;
+            }
+        });
+        if (!encontrado) hiddenInput.value = "";
+    });
+
+    // 4. Validar antes de enviar
+    document.querySelector('.crud-form').addEventListener('submit', function(e) {
+        if (!document.getElementById('id_representante').value) {
+            e.preventDefault();
+            alert("Seleccione un representante válido de la lista.");
+        }
+    });
+});
+</script>
+{% endblock %}

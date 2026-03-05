@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Monitor de Notificaciones{% endblock %}
+
+{% block content %}
+    <h2><i class="fas fa-envelope-open"></i> Monitor de Notificaciones</h2>
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <p style="margin: 0; color: #666;">
+            <i class="fas fa-history"></i> Historial de comunicados enviados.
+        </p>
+        
+        <div class="search-box">
+            <i class="fas fa-search" style="color: #aaa; margin-right: 5px;"></i>
+            <input type="text" id="tableSearch" placeholder="Buscar por título o autor..." style="padding: 8px; border-radius: 20px; border: 1px solid #ccc; outline: none; width: 250px;">
+        </div>
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Título (Asunto)</th>
+                <th>Enviado Por</th>
+                <th>Fecha de Envío</th>
+                <th style="text-align: center;">Alcance</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for notif in notificaciones %}
+            <tr>
+                <td title="Mensaje: {{ notif.descripcion }}">
+                    <strong>{{ notif.titulo }}</strong>
+                    <br>
+                    <small style="color: #888;">(Pasa el mouse para leer)</small>
+                </td>
+                
+                <td>
+                    <div style="display: flex; align-items: center;">
+                        <div style="background: #eee; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; margin-right: 8px;">
+                            <i class="fas fa-user-tie" style="color: #555; font-size: 0.8rem;"></i>
+                        </div>
+                        {{ notif.creador }}
+                    </div>
+                </td>
+                
+                <td>
+                    <i class="far fa-clock" style="color:#999; margin-right:3px;"></i> 
+                    {{ notif.fecha_hora }}
+                </td>
+                
+                <td style="text-align: center;">
+                    <span style="background-color: #e3f2fd; color: #1565c0; padding: 4px 12px; border-radius: 15px; font-weight: bold; font-size: 0.85em; border: 1px solid #bbdefb;">
+                        <i class="fas fa-users"></i> {{ notif.num_destinatarios }}
+                    </span>
+                </td>
+                
+                <td>
+                    <form method="POST" action="{{ url_for('eliminar_notificacion', id_notificacion=notif.id) }}" 
+                          onsubmit="return confirm('¿Borrar esta notificación del historial? Los usuarios ya no podrán verla.');">
+                        <button type="submit" class="btn-delete" title="Eliminar del historial">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 3rem; color: #777;">
+                    <i class="far fa-paper-plane" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.3;"></i>
+                    <p>No se ha enviado ninguna notificación todavía.</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 50px; padding: 20px 0; background-color: #000; color: #fff; text-align: center; font-size: 0.9rem; border-radius: 4px;">
+        <p>&copy; 2025 UEDFOO. Todos los derechos reservados.</p>
+    </div>
+
+    <script>
+        document.getElementById('tableSearch').addEventListener('keyup', function() {
+            var value = this.value.toLowerCase();
+            var rows = document.querySelectorAll('.data-table tbody tr');
+            
+            rows.forEach(function(row) {
+                if (row.textContent.toLowerCase().indexOf(value) > -1) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        });
+    </script>
+{% endblock %}

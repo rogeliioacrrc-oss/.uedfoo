@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enviar Notificación</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7f9fb; }
+        select[multiple]::-webkit-scrollbar { width: 8px; }
+        select[multiple]::-webkit-scrollbar-track { background: #f1f1f1; }
+        select[multiple]::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+        select[multiple]::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+        .active-curso { background-color: #e0f2fe; border-left: 4px solid #003366; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+    
+    <header class="text-white shadow-md" style="background-color: #003366;">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <img src="{{ url_for('static', filename='images/ICONO.png') }}" alt="Logo UEDFOO" 
+                     class="h-12 w-12 bg-white rounded-full p-1 object-contain">
+                <div class="flex flex-col">
+                    <span class="text-xl font-bold tracking-wider leading-tight">UEDFOO</span>
+                    <span class="text-xs font-light opacity-90 uppercase tracking-widest">Gestión de Notificaciones</span>
+                </div>
+            </div>
+            <nav class="flex items-center space-x-4">
+                <a href="{{ url_for('dashboard_router') }}" class="text-sm font-medium hover:text-gray-300 transition">Inicio</a>
+                <a href="{{ url_for('logout') }}" class="ml-2 px-4 py-2 bg-red-600 rounded text-sm font-bold hover:bg-red-700 transition shadow-sm">Salir</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="flex-grow max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-6 p-4 rounded-lg text-white font-medium shadow-sm flex items-center
+                        {% if category == 'success' %}bg-green-500{% elif category == 'danger' %}bg-red-500{% else %}bg-blue-500{% endif %}">
+                        <i class="fas fa-info-circle mr-2"></i> {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="bg-white p-8 rounded-xl shadow-xl border border-gray-100">
+            
+            <h2 class="text-2xl font-bold text-[#003366] mb-6 pb-2 border-b border-gray-100 flex items-center">
+                <i class="fas fa-pen-nib mr-3"></i> Redactar Notificación
+            </h2>
+
+            <form action="{{ url_for('crear_notificacion') }}" method="POST" class="space-y-6">
+
+                <div>
+                    <label for="titulo" class="block text-sm font-bold text-gray-700 mb-2">Título de la Notificación</label>
+                    <input type="text" id="titulo" name="titulo" required placeholder="Ej. Aviso importante sobre..."
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#003366] focus:border-[#003366] outline-none transition">
+                </div>
+
+                <div>
+                    <label for="descripcion" class="block text-sm font-bold text-gray-700 mb-2">Mensaje (Descripción)</label>
+                    <textarea id="descripcion" name="descripcion" rows="4" required placeholder="Escriba el contenido del mensaje..."
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#003366] focus:border-[#003366] outline-none transition resize-y font-sans"></textarea>
+                </div>
+                
+                <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 mt-6">
+                    <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-4 flex items-center">
+                        <i class="far fa-calendar-alt mr-2"></i> Detalles del Evento (Opcional)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <label for="fecha_evento" class="block text-xs font-bold text-gray-600 mb-1">Fecha</label>
+                            <input type="date" id="fecha_evento" name="fecha_evento"
+                                class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-[#003366] outline-none text-gray-700">
+                        </div>
+                        <div>
+                            <label for="hora_evento" class="block text-xs font-bold text-gray-600 mb-1">Hora</label>
+                            <input type="time" id="hora_evento" name="hora_evento"
+                                class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-[#003366] outline-none text-gray-700">
+                        </div>
+                        <div>
+                            <label for="lugar" class="block text-xs font-bold text-gray-600 mb-1">Lugar</label>
+                            <input type="text" id="lugar" name="lugar" placeholder="Ej: Aula Magna, Zoom"
+                                class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-[#003366] outline-none text-gray-700">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="tipo_notificacion" class="block text-sm font-bold text-gray-700 mb-2">Clasificación / Tipo</label>
+                    <div class="relative">
+                        <select id="tipo_notificacion" name="tipo_notificacion" required
+                            class="w-full pl-4 pr-10 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-[#003366] focus:border-[#003366] appearance-none outline-none bg-white cursor-pointer">
+                            <option value="" disabled selected>Seleccione un tipo</option>
+                            <option value="general">📢 Aviso General</option>
+                            <option value="evento">🎉 Evento / Actividad</option>
+                            <option value="tarea">📝 Recordatorio de Tarea</option>
+                            <option value="reunion">🤝 Urgente / Reunión</option> 
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-100 mt-6">
+                    <h3 class="text-lg font-bold text-[#003366] mb-2">Seleccionar Destinatarios</h3>
+                    <p class="text-sm text-gray-500 mb-4">
+                        Haga clic en un curso para cargar los estudiantes y representantes.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        
+                        <div class="md:col-span-1 flex flex-col h-full">
+                            <label class="block text-sm font-bold text-gray-700 mb-2 bg-gray-100 p-2 rounded-t border border-b-0 border-gray-300 text-center">
+                                1. Cursos Asignados
+                            </label>
+                            <div id="lista_cursos" class="border border-gray-300 rounded-b-lg h-64 overflow-y-auto bg-white">
+                                {% for curso in cursos %}
+                                    <div class="p-3 border-b border-gray-100 hover:bg-blue-50 cursor-pointer transition flex justify-between items-center curso-item" 
+                                         onclick="cargarDatosCurso({{ curso.id }}, this)">
+                                        <span class="text-sm font-medium text-gray-700">{{ curso.grado }}</span>
+                                        <span class="text-xs text-gray-400">{{ curso.anio_lectivo }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-1 flex flex-col h-full">
+                            <label class="block text-sm font-bold text-gray-700 mb-2 bg-gray-100 p-2 rounded-t border border-b-0 border-gray-300 text-center">
+                                2. Estudiantes
+                            </label>
+                            <select id="select_estudiantes" name="destinatarios_estudiante" multiple size="8"
+                                class="block w-full flex-grow border border-gray-300 rounded-b-lg shadow-sm p-2 bg-white text-sm focus:ring-2 focus:ring-[#003366] outline-none">
+                                </select>
+                            <button type="button" onclick="marcarTodos('select_estudiantes')" class="text-xs text-blue-600 mt-1 text-left font-bold hover:underline">Seleccionar todos</button>
+                        </div>
+
+                        <div class="md:col-span-1 flex flex-col h-full">
+                            <label class="block text-sm font-bold text-gray-700 mb-2 bg-gray-100 p-2 rounded-t border border-b-0 border-gray-300 text-center">
+                                3. Representantes
+                            </label>
+                            <select id="select_representantes" name="destinatarios_representante" multiple size="8"
+                                class="block w-full flex-grow border border-gray-300 rounded-b-lg shadow-sm p-2 bg-white text-sm focus:ring-2 focus:ring-[#003366] outline-none">
+                                </select>
+                            <button type="button" onclick="marcarTodos('select_representantes')" class="text-xs text-blue-600 mt-1 text-left font-bold hover:underline">Seleccionar todos</button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="pt-6">
+                    <button type="submit"
+                        class="w-full flex justify-center items-center py-4 px-4 border border-transparent rounded-lg shadow-lg text-lg font-bold text-white bg-[#003366] hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-900 transition duration-150 ease-in-out transform hover:-translate-y-0.5">
+                        <i class="fas fa-paper-plane mr-2"></i> Enviar Notificación
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="bg-black text-white py-6 mt-10 w-full">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-sm opacity-80">
+                &copy; 2025 UEDFOO. Todos los derechos reservados.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+       function cargarDatosCurso(cursoId, element) {
+    document.querySelectorAll('.curso-item').forEach(el => el.classList.remove('bg-blue-100', 'border-blue-600'));
+    element.classList.add('bg-blue-100', 'border-blue-600');
+
+    const selEst = document.getElementById('select_estudiantes');
+    const selRep = document.getElementById('select_representantes');
+    
+    selEst.innerHTML = '<option disabled>Cargando...</option>';
+    selRep.innerHTML = '<option disabled>Cargando...</option>';
+
+    fetch(`/api/obtener_detalles_curso/${cursoId}`)
+        .then(response => response.json())
+        .then(data => {
+            selEst.innerHTML = '';
+            if (data.estudiantes.length === 0) {
+                selEst.innerHTML = '<option disabled>Sin estudiantes</option>';
+            } else {
+                data.estudiantes.forEach(est => {
+                    let opt = document.createElement('option');
+                    opt.value = `usuario_${est.usuario_id}`;
+                    opt.textContent = `${est.apellido}, ${est.nombre}`;
+                    selEst.appendChild(opt);
+                });
+            }
+
+            selRep.innerHTML = '';
+            if (data.representantes.length === 0) {
+                selRep.innerHTML = '<option disabled>Sin representantes</option>';
+            } else {
+                data.representantes.forEach(rep => {
+                    let opt = document.createElement('option');
+                    opt.value = `usuario_${rep.usuario_id}`;
+                    opt.textContent = `${rep.apellido}, ${rep.nombre}`;
+                    selRep.appendChild(opt);
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert("Error al obtener datos. Revisa la consola (F12)");
+        });
+}
+
+        function marcarTodos(idSelect) {
+            const select = document.getElementById(idSelect);
+            for (let i = 0; i < select.options.length; i++) {
+                select.options[i].selected = true;
+            }
+        }
+    </script>
+</body>
+</html>

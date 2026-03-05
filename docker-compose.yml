@@ -1,0 +1,6 @@
+services:
+  db:
+    # ... otras configuraciones
+    ports:
+      - "3306:3306⁠"  # <-- ¡ESTA ES LA LÍNEA MÁGICA!
+    # ...

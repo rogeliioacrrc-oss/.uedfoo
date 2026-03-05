@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Cursos{% endblock %}
+
+{% block content %}
+    <h2>Gestión de Cursos</h2>
+
+    <div class="form-container">
+        <h3><i class="fas fa-plus-circle"></i> Crear Nuevo Curso</h3>
+        
+        <form method="POST" action="{{ url_for('crear_curso') }}" class="crud-form">
+            
+            <h4 class="form-section-title">Datos del Curso</h4>
+            
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="grado">Grado / Nivel</label>
+                    <input type="text" id="grado" name="grado" placeholder="Ej. Octavo EGB 'A'" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="anio_lectivo">Año Lectivo</label>
+                    <input type="text" id="anio_lectivo" name="anio_lectivo" value="2024-2025" required>
+                </div>
+            </div>
+
+            <h4 class="form-section-title">Configuración Académica</h4>
+            
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="profesor_titular_id">Profesor Titular (Tutor)</label>
+                    <select id="profesor_titular_id" name="profesor_titular_id">
+                        <option value="">-- Sin Tutor Asignado --</option>
+                        {% for prof in profesores %}
+                            <option value="{{ prof.id }}">{{ prof.nombre_completo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-submit" style="margin-top: 25px;">
+                <i class="fas fa-save"></i> Guardar Curso
+            </button>
+        </form>
+    </div>
+
+    <hr>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3><i class="fas fa-list-ul"></i> Listado de Cursos</h3>
+        
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="tableSearch" placeholder="Buscar curso...">
+        </div>
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Grado / Nivel</th>
+                <th>Año Lectivo</th>
+                <th>Profesor Titular</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for curso in cursos %}
+            <tr>
+                <td style="font-weight: bold; color: #003366;">{{ curso.grado }}</td>
+                <td>{{ curso.anio_lectivo }}</td>
+                <td>{{ curso.profesor_titular or 'Sin Asignar' }}</td>
+                <td style="white-space: nowrap;">
+                    <a href="{{ url_for('editar_curso', id_curso=curso.id) }}" class="btn-edit" title="Editar datos del curso">
+                        <i class="fas fa-pen"></i>
+                    </a>
+                    
+                    <a href="{{ url_for('gestionar_curso', id_curso=curso.id) }}" class="btn-manage" title="Ver lista de alumnos" style="display:inline-block; margin: 0 5px; color: #5e35b1;">
+                        <i class="fas fa-users"></i>
+                    </a>
+                    
+                    <form method="POST" action="{{ url_for('eliminar_curso', id_curso=curso.id) }}" class="form-eliminar" style="display:inline;" onsubmit="return confirm('ATENCIÓN: ¿Estás seguro de eliminar este curso? Esto podría desvincular a los alumnos inscritos.');">
+                        <button type="submit" class="btn-delete" title="Eliminar curso">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align: center; padding: 2rem; color: #666;">
+                    <i class="fas fa-chalkboard" style="font-size: 2rem; margin-bottom: 10px; opacity: 0.5;"></i>
+                    <p>No hay cursos creados para este año lectivo.</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 50px; padding: 20px 0; background-color: #000; color: #fff; text-align: center; font-size: 0.9rem; border-radius: 4px;">
+        <p>&copy; 2025 UEDFOO. Todos los derechos reservados.</p>
+    </div>
+
+    <script>
+        document.getElementById('tableSearch').addEventListener('keyup', function() {
+            var value = this.value.toLowerCase();
+            var rows = document.querySelectorAll('.data-table tbody tr');
+            
+            rows.forEach(function(row) {
+                if (row.textContent.toLowerCase().indexOf(value) > -1) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        });
+    </script>
+{% endblock %}

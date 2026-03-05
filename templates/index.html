@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>U.E. Dr. Francisco Ochoa Ortiz</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"> 
+</head>
+<body>
+
+    <div class="top-bar text-white py-1">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span class="fs-sm">Código AMIE: 07H00066</span>
+            <div>
+                <a href="{{ url_for('login') }}" class="text-white fs-sm me-3">Inicio de Sesión</a>
+            </div>
+        </div>
+    </div>
+    
+    <header class="navbar-header py-3 shadow-sm">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg p-0">
+                
+                <a class="navbar-brand d-flex align-items-center p-0" href="index.html">
+                    <img src="{{ url_for('static', filename='images/ICONO.png') }}" alt="Logo U.E. Dr. Francisco Ochoa Ortiz" width="60" height="60" class="me-3">
+                    <h1 class="h3 fw-bold mb-0 text-white">UE “DR. FRANCISCO OCHOA ORTIZ”</h1>
+                </a>
+
+                <button class="navbar-toggler bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse justify-content-end" id="mainNavbar">
+                    <ul class="navbar-nav compact-menu">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="index.html">Inicio</a>
+                        </li>
+                        
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Oferta Educativa</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="academica-inicial.html">Inicial</a></li>
+                                <li><a class="dropdown-item" href="academica-basica-elemental.html">Básica Elemental</a></li>
+                                <li><a class="dropdown-item" href="academica-basica-media.html">Básica Media</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Conócenos</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="historia.html">Historia</a></li>
+                                <li><a class="dropdown-item" href="nosotros.html">Misión y Visión</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="totales.html">Alumnos en Total</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="docentes.html">Docentes</a>
+                        </li>
+                        
+                        <li class="nav-item">
+                            <a class="nav-link" href="eventos.html">Eventos</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="galeria.html">Galería</a>
+                        </li>
+
+                        <li class="nav-item ms-lg-3">
+                            <a class="nav-link nav-contact-cta px-3" href="contacto.html">Contacto</a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <main>
+        
+        <section class="welcome-section position-relative overflow-hidden py-5 text-center text-white">
+            <div class="video-background-container position-absolute top-0 start-0 w-100 h-100">
+                <video autoplay muted loop playsinline id="backgroundVideo">
+                    <source src="{{ url_for('static', filename='images/eu.mp4') }}" type="video/mp4">
+                    Tu navegador no soporta videos HTML5.
+                </video>
+                <div class="video-overlay"></div> 
+            </div>
+
+            <div class="container py-5 position-relative z-1">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10 col-md-10 text-center">
+                        <img src="{{ url_for('static', filename='images/ICONO.png') }}" alt="Logo U.E. Dr. Francisco Ochoa Ortiz" width="120" height="120" class="mb-3 d-inline-block" data-aos="fade-up">
+                        
+                        <h2 class="display-5 fw-bold mb-3" data-aos="fade-up" data-aos-delay="100">
+                            BIENVENIDOS <br>
+                            U.E. "DR. FRANCISCO OCHOA ORTIZ"
+                        </h2>
+                        
+                        <p class="lead mb-4" data-aos="fade-up" data-aos-delay="200">
+                            Comprometidos con el desarrollo integral de cada estudiante, <br>
+                            ofrecemos un ambiente de aprendizaje innovador y seguro. <br>
+                            Nuestro objetivo es inspirar la curiosidad y preparar a los líderes del mañana.
+                        </p>
+                        
+                        <a href="historia.html" class="btn btn-outline-light btn-lg" data-aos="fade-up" data-aos-delay="300">Nuestra Historia</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <div class="container-fluid bg-white py-2" style="height: 10px;"></div> 
+        
+        <section id="heroCarousel" class="carousel slide" data-bs-ride="carousel" data-aos="fade-in" data-bs-interval="5000"> 
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+            </div>
+            <div class="carousel-inner">
+                
+                <div class="carousel-item active" style="background-image: url('{{ url_for('static', filename='images/Grupo.png') }}');">
+                    <div class="container">
+                        <div class="carousel-caption text-center"> 
+                            <h2 class="display-3 fw-bold">Educación de Calidad para el Futuro</h2>
+                            <p>Enfocados en la excelencia académica desde el nivel Inicial hasta Básica Media.</p>
+                            <p><a class="btn btn-lg btn-primary" href="nosotros.html">Conoce Nuestra Misión</a></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="carousel-item" style="background-image: url('{{ url_for('static', filename='images/arte.png') }}');">
+                    <div class="container">
+                        <div class="carousel-caption text-center">
+                            <h2 class="display-3 fw-bold">Nivel Inicial: Primeros Pasos</h2>
+                            <p>Un ambiente seguro y estimulante para los más pequeños.</p>
+                            <p><a class="btn btn-lg btn-primary" href="academica-inicial.html">Ver Oferta Inicial</a></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="carousel-item" style="background-image: url('{{ url_for('static', filename='images/valores.png') }}');">
+                    <div class="container">
+                        <div class="carousel-caption text-center">
+                            <h2 class="display-3 fw-bold">Compromiso y Valores</h2>
+                            <p>Formando ciudadanos íntegros y responsables para la sociedad.</p>
+                            <p><a class="btn btn-lg btn-primary" href="contacto.html">Contáctanos Hoy</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Anterior</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Siguiente</span>
+            </button>
+        </section>
+        
+        <section class="bg-light py-5">
+            <div class="container">
+                <h2 class="text-center fw-bold text-dark mb-5" data-aos="fade-up">Niveles Educativos</h2>
+                <div class="row text-center g-4">
+                    
+                    <div class="col-md-4" data-aos="zoom-in" data-aos-delay="100">
+                        <div class="p-4 bg-white rounded shadow h-100">
+                            <i class="bi bi-person-bounding-box fs-1 text-primary mb-3"></i>
+                            <h3 class="fw-bold">Inicial</h3>
+                            <p>Exploración y desarrollo de habilidades básicas para niños de 3 y 4 años.</p>
+                            <a href="academica-inicial.html" class="btn btn-sm btn-outline-primary">Más Información</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4" data-aos="zoom-in" data-aos-delay="200">
+                        <div class="p-4 bg-white rounded shadow h-100">
+                            <i class="bi bi-book-half fs-1 text-primary mb-3"></i>
+                            <h3 class="fw-bold">Básica Elemental</h3>
+                            <p>Fundamentos sólidos en lectura, escritura y lógica matemática (1ro a 4to).</p>
+                            <a href="academica-basica-elemental.html" class="btn btn-sm btn-outline-primary">Más Información</a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4" data-aos="zoom-in" data-aos-delay="300">
+                        <div class="p-4 bg-white rounded shadow h-100">
+                            <i class="bi bi-mortarboard-fill fs-1 text-primary mb-3"></i>
+                            <h3 class="fw-bold">Básica Media</h3>
+                            <p>Pensamiento crítico y preparación para el siguiente nivel (5to a 7mo).</p>
+                            <a href="academica-basica-media.html" class="btn btn-sm btn-outline-primary">Más Información</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="container my-5 py-5">
+            <h2 class="text-center fw-bold text-dark mb-5" data-aos="fade-up">¿Por Qué Elegirnos?</h2>
+            <div class="row g-4">
+                <div class="col-lg-6" data-aos="fade-right">
+                    <div class="d-flex align-items-start border-start border-5 border-primary p-3 bg-white shadow-sm h-100">
+                        <i class="bi bi-globe2 fs-3 text-primary me-3"></i>
+                        <div>
+                            <h4 class="fw-bold">Formación Integral</h4>
+                            <p class="mb-0 text-muted">Educación que abarca lo académico, deportivo y cultural.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6" data-aos="fade-left">
+                    <div class="d-flex align-items-start border-start border-5 border-primary p-3 bg-white shadow-sm h-100">
+                        <i class="bi bi-people-fill fs-3 text-primary me-3"></i>
+                        <div>
+                            <h4 class="fw-bold">Docentes Capacitados</h4>
+                            <p class="mb-0 text-muted">Equipo profesional con títulos de cuarto nivel y amplia experiencia.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6" data-aos="fade-right" data-aos-delay="100">
+                    <div class="d-flex align-items-start border-start border-5 border-primary p-3 bg-white shadow-sm h-100">
+                        <i class="bi bi-shield-lock-fill fs-3 text-primary me-3"></i>
+                        <div>
+                            <h4 class="fw-bold">Ambiente Seguro</h4>
+                            <p class="mb-0 text-muted">Instalaciones seguras y monitoreadas para la tranquilidad de los padres.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6" data-aos="fade-left" data-aos-delay="100">
+                    <div class="d-flex align-items-start border-start border-5 border-primary p-3 bg-white shadow-sm h-100">
+                        <i class="bi bi-gem fs-3 text-primary me-3"></i>
+                        <div>
+                            <h4 class="fw-bold">Valores Éticos</h4>
+                            <p class="mb-0 text-muted">Enseñanza basada en el respeto, la responsabilidad y la integridad.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-light py-5">
+            <div class="container">
+                <h2 class="text-center fw-bold text-dark mb-5" data-aos="fade-up">Últimas Noticias</h2>
+                <div class="row g-4">
+                    
+                    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                        <div class="card h-100 shadow-sm border-0">
+                            <img src="{{ url_for('static', filename='images/frutas.jpeg') }}" class="card-img-top" alt="Feria de Ciencias 2025">
+                            <div class="card-body">
+                                <span class="badge bg-primary mb-2">EVENTO</span>
+                                <h5 class="card-title fw-bold">Feria de Ciencias</h5>
+                                <p class="card-text text-muted fs-sm">Se celebro el día de la comida saludable donde se presento las frutas como ejemplo de comida saludable.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                        <div class="card h-100 shadow-sm border-0">
+                            <img src="{{ url_for('static', filename='images/campeonato.png') }}" class="card-img-top" alt="Campeonato Interescolar">
+                            <div class="card-body">
+                                <span class="badge bg-primary mb-2">DEPORTES</span>
+                                <h5 class="card-title fw-bold">Campeonato Interescolar</h5>
+                                <p class="card-text text-muted fs-sm">Estamos listos para arrancar una nueva temporada llena de fútbol, emoción y grandes momentos.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
+                        <div class="card h-100 shadow-sm border-0">
+                            <img src="{{ url_for('static', filename='images/yoleo.png') }}" class="card-img-top" alt="Programa Yo Leo">
+                            <div class="card-body">
+                                <span class="badge bg-primary mb-2">CULTURA</span>
+                                <h5 class="card-title fw-bold">YO LEO</h5>
+                                <p class="card-text text-muted fs-sm">Nuestros estudiantes de Inicial y Preparatoria, dieron la bienvenida a una jornada especial del programa Yo Leo, para fomentar el amor a la lectura.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <footer class="footer-section bg-dark text-white pt-3 pb-3">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold">Unidad Educativa <br>"Dr. Francisco Ochoa Ortiz"</br></h5>
+                    <p class="text-white-50">
+                        Dirección:Los Girasoles y 7ma Avenida<br>
+                        Teléfono:095-971-8119
+                    </p>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold">Enlaces Rápidos</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="nosotros.html" class="footer-link">Misión y Visión</a></li>
+                        <li><a href="docentes.html" class="footer-link">Docentes</a></li>
+                        <li><a href="galeria.html" class="footer-link">Galería</a></li>
+                        <li><a href="contacto.html" class="footer-link">Contactos</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <h5 class="fw-bold">Síguenos</h5>
+                    <p class="text-white-50">Mantente conectado con nuestra comunidad.</p>
+                    <div>
+                        <a href="https://www.facebook.com/egbfcoochoaortizmachala/" class="social-icon" target="_blank" aria-label="Facebook">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="text-white-50">
+            <div class="text-center text-white-50 fs-sm">
+                © 2025 U.E. "Dr. Francisco Ochoa Ortiz". Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <a href="#" id="scrollTopButton" class="scroll-to-top">
+        <i class="bi bi-arrow-up"></i>
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Notificación{% endblock %}
+
+{% block content %}
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <div class="flex-grow max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full font-sans">
+        
+        <div class="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+            
+            <h2 class="text-2xl font-bold text-[#003366] mb-6 flex items-center">
+                <i class="fas fa-edit mr-3"></i> Editar Notificación
+            </h2>
+
+            <div class="bg-blue-50 border-l-4 border-[#003366] p-4 mb-6 rounded-r">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-info-circle text-blue-500"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-blue-900 font-medium">
+                            Importante: Estás modificando el contenido del mensaje.
+                        </p>
+                        <p class="text-sm text-blue-700">
+                            Los destinatarios originales y la fecha de creación se mantendrán intactos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('editar_notificacion', id_notificacion=notificacion.id) }}" class="space-y-6">
+                
+                <div>
+                    <label for="titulo" class="block text-sm font-bold text-gray-700 mb-1">Asunto / Título</label>
+                    <input type="text" id="titulo" name="titulo" value="{{ notificacion.titulo }}" required 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                           placeholder="Ej. Recordatorio de Tarea">
+                </div>
+                
+                <div>
+                    <label for="descripcion" class="block text-sm font-bold text-gray-700 mb-1">Contenido del Mensaje</label>
+                    <textarea id="descripcion" name="descripcion" rows="8" required 
+                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-sans"
+                              placeholder="Escribe aquí el detalle del comunicado...">{{ notificacion.descripcion }}</textarea>
+                </div>
+
+                <div class="flex items-center space-x-4 pt-4 border-t border-gray-100">
+                    <button type="submit" class="flex items-center px-6 py-2.5 bg-[#003366] text-white font-medium rounded-lg hover:bg-blue-900 transition shadow-md">
+                        <i class="fas fa-save mr-2"></i> Guardar Cambios
+                    </button>
+                    
+                    {% if session.rol == 'profesor' %}
+                        <a href="{{ url_for('panel_profesor') }}" class="flex items-center px-6 py-2.5 bg-white text-gray-700 border border-gray-300 font-medium rounded-lg hover:bg-gray-50 transition no-underline">
+                            Cancelar
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('admin_notificaciones') }}" class="flex items-center px-6 py-2.5 bg-white text-gray-700 border border-gray-300 font-medium rounded-lg hover:bg-gray-50 transition no-underline">
+                            Cancelar
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+
+        </div>
+    </div>
+{% endblock %}

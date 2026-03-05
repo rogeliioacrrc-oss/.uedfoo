@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva Notificación</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7f9fb; }
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+    
+    <header class="text-white shadow-md" style="background-color: #003366;">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <img src="{{ url_for('static', filename='images/ICONO.png') }}" alt="Logo UEDFOO" 
+                     class="h-12 w-12 bg-white rounded-full p-1 object-contain">
+                <div class="flex flex-col">
+                    <span class="text-xl font-bold tracking-wider leading-tight">UEDFOO</span>
+                    <span class="text-xs font-light opacity-90 uppercase tracking-widest">Crear Comunicado</span>
+                </div>
+            </div>
+            <nav class="flex items-center space-x-4">
+                <a href="{{ url_for('dashboard_router') }}" class="text-sm font-medium hover:text-gray-300 transition">Inicio</a>
+                <a href="{{ url_for('logout') }}" class="ml-2 px-4 py-2 bg-red-600 rounded text-sm font-bold hover:bg-red-700 transition shadow-sm">Salir</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="flex-grow max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        <h2 class="text-2xl font-bold text-[#003366] mb-6 flex items-center">
+            <i class="fas fa-paper-plane mr-3"></i> Crear Nueva Notificación
+        </h2>
+
+        <div class="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+            
+            <form method="POST" action="{{ url_for('crear_notificacion') }}" class="space-y-6">
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="col-span-1">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Tipo de Aviso</label>
+                        <div class="relative">
+                            <select name="tipo_notificacion" required 
+                                    class="w-full pl-4 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] outline-none bg-gray-50 transition cursor-pointer">
+                                <option value="general">📢 General</option>
+                                <option value="reunion">🤝 Reunión</option>
+                                <option value="evento">🎉 Evento</option>
+                                <option value="tutoria">🎓 Tutoría</option>
+                                <option value="tarea">📝 Tarea</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-span-1 md:col-span-2">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Asunto / Título</label>
+                        <input type="text" name="titulo" required placeholder="Ej. Suspensión de actividades" 
+                               class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Descripción / Mensaje</label>
+                    <textarea name="descripcion" rows="4" required placeholder="Escribe el contenido detallado..."
+                              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#003366] outline-none transition font-sans resize-y"></textarea>
+                </div>
+
+                <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    <h4 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-4 flex items-center">
+                        <i class="far fa-calendar-alt mr-2"></i> Detalles del Evento (Opcional)
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-600 mb-1">Fecha</label>
+                            <input type="date" name="fecha_evento" class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-600 mb-1">Hora</label>
+                            <input type="time" name="hora_evento" class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-600 mb-1">Lugar</label>
+                            <input type="text" name="lugar" placeholder="Ej: Auditorio" class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-indigo-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-gray-200">
+
+                <div>
+                    <h4 class="text-lg font-bold text-[#003366] mb-3">Seleccionar Destinatarios</h4>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm text-gray-600 mb-2">¿A quién va dirigido?</label>
+                        <select id="tipo_destinatario" name="tipo_destinatario" 
+                                class="w-full px-4 py-3 border border-blue-300 bg-blue-50 text-blue-900 rounded-lg font-medium focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer">
+                            <option value="cursos">📚 Por Curso Completo (Recomendado)</option>
+                            <option value="estudiantes">🎓 Estudiantes Específicos</option>
+                            <option value="representantes">👥 Representantes Específicos</option>
+                        </select>
+                    </div>
+
+                    <div id="lista-cursos" class="destinatario-box bg-white border border-gray-300 rounded-lg overflow-hidden transition-all">
+                        <div class="bg-gray-100 px-4 py-2 border-b border-gray-200 flex justify-between items-center">
+                            <span class="font-bold text-sm text-gray-700">Lista de Cursos</span>
+                            <label class="flex items-center space-x-2 cursor-pointer text-sm">
+                                <input type="checkbox" onchange="toggleAll(this, '.check-cur')" class="rounded text-[#003366] focus:ring-[#003366]">
+                                <span>Seleccionar Todos</span>
+                            </label>
+                        </div>
+                        <div class="max-h-60 overflow-y-auto p-2 custom-scrollbar space-y-1">
+                            {% for curso in cursos %}
+                                <label class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded cursor-pointer transition">
+                                    <input type="checkbox" name="destinatarios_curso" value="curso_{{ curso['id'] }}" class="check-cur rounded text-[#003366] focus:ring-[#003366]">
+                                    <span class="text-sm text-gray-700 font-medium">{{ curso['grado'] }} ({{ curso['anio_lectivo'] }})</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div id="lista-estudiantes" class="destinatario-box hidden bg-white border border-gray-300 rounded-lg overflow-hidden transition-all">
+                        <div class="bg-gray-100 px-4 py-2 border-b border-gray-200 flex justify-between items-center">
+                            <span class="font-bold text-sm text-gray-700">Lista de Estudiantes</span>
+                            <label class="flex items-center space-x-2 cursor-pointer text-sm">
+                                <input type="checkbox" onchange="toggleAll(this, '.check-est')" class="rounded text-[#003366] focus:ring-[#003366]">
+                                <span>Todos</span>
+                            </label>
+                        </div>
+                        <div class="max-h-60 overflow-y-auto p-2 custom-scrollbar space-y-1">
+                            {% for est in estudiantes %}
+                                <label class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded cursor-pointer transition">
+                                    <input type="checkbox" name="destinatarios_estudiante" value="usuario_{{ est['usuario_id'] }}" class="check-est rounded text-[#003366] focus:ring-[#003366]">
+                                    <span class="text-sm text-gray-700">
+                                        <strong class="text-[#003366]">{{ est['grado'] or 'S/C' }}:</strong> {{ est['apellido'] }} {{ est['nombre'] }}
+                                    </span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div id="lista-representantes" class="destinatario-box hidden bg-white border border-gray-300 rounded-lg overflow-hidden transition-all">
+                        <div class="bg-gray-100 px-4 py-2 border-b border-gray-200 flex justify-between items-center">
+                            <span class="font-bold text-sm text-gray-700">Lista de Representantes</span>
+                            <label class="flex items-center space-x-2 cursor-pointer text-sm">
+                                <input type="checkbox" onchange="toggleAll(this, '.check-rep')" class="rounded text-[#003366] focus:ring-[#003366]">
+                                <span>Todos</span>
+                            </label>
+                        </div>
+                        <div class="max-h-60 overflow-y-auto p-2 custom-scrollbar space-y-1">
+                            {% for rep in representantes %}
+                                <label class="flex items-center space-x-3 p-2 hover:bg-gray-50 rounded cursor-pointer transition">
+                                    <input type="checkbox" name="destinatarios_estudiante" value="usuario_{{ rep['usuario_id'] }}" class="check-rep rounded text-[#003366] focus:ring-[#003366]">
+                                    <span class="text-sm text-gray-700">{{ rep['apellido'] }} {{ rep['nombre'] }} ({{ rep['cedula'] }})</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="w-full flex justify-center items-center py-4 bg-[#003366] text-white text-lg font-bold rounded-lg hover:bg-blue-900 transition shadow-lg transform hover:-translate-y-0.5">
+                    <i class="fas fa-paper-plane mr-2"></i> Enviar Notificación
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+    <footer class="bg-black text-white py-6 mt-10 w-full">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-sm opacity-80">
+                &copy; 2025 UEDFOO. Todos los derechos reservados.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('tipo_destinatario').addEventListener('change', function() {
+            document.querySelectorAll('.destinatario-box').forEach(el => el.classList.add('hidden'));
+            
+            // Mostrar la seleccionada
+            if (this.value === 'representantes') document.getElementById('lista-representantes').classList.remove('hidden');
+            if (this.value === 'estudiantes') document.getElementById('lista-estudiantes').classList.remove('hidden');
+            if (this.value === 'cursos') document.getElementById('lista-cursos').classList.remove('hidden');
+        });
+
+        function toggleAll(source, className) {
+            document.querySelectorAll(className).forEach(cb => cb.checked = source.checked);
+        }
+    </script>
+
+</body>
+</html>

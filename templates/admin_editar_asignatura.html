@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Materia{% endblock %}
+
+{% block content %}
+    <h2><i class="fas fa-pen"></i> Editar Materia: {{ asignatura.nombre }}</h2>
+    
+    <div class="form-container">
+        <form method="POST" action="{{ url_for('editar_asignatura', id_asignatura=asignatura.id) }}" class="crud-form">
+            
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label">Nombre de la Materia:</label>
+                    <input type="text" name="nombre" required value="{{ asignatura.nombre }}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Tipo de Área:</label>
+                    <select name="tipo" required>
+                        <option value="Basica" {% if asignatura.tipo == 'Basica' %}selected{% endif %}>📘 Básica</option>
+                        <option value="Ingles" {% if asignatura.tipo == 'Ingles' %}selected{% endif %}>🇺🇸 Inglés</option>
+                        <option value="Cultura Fisica" {% if asignatura.tipo == 'Cultura Fisica' %}selected{% endif %}>⚽ Deporte</option>
+                        <option value="Informatica" {% if asignatura.tipo == 'Informatica' %}selected{% endif %}>💻 Computación</option>
+                        <option value="ECA" {% if asignatura.tipo == 'ECA' %}selected{% endif %}>🎨 Arte</option>
+                        <option value="Valores" {% if asignatura.tipo == 'Valores' %}selected{% endif %}>🤝 Valores</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label">Curso Asignado:</label>
+                    <select name="curso_id" required>
+                        <option value="">-- Seleccione --</option>
+                        {% for curso in cursos %}
+                            <option value="{{ curso.id }}" {% if curso.id == asignatura.curso_id %}selected{% endif %}>
+                                {{ curso.grado }} ({{ curso.anio_lectivo }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Docente Encargado:</label>
+                    <select name="profesor_id" required>
+                        <option value="">-- Seleccione --</option>
+                        {% for prof in profesores %}
+                            <option value="{{ prof.id }}" {% if prof.id == asignatura.profesor_id %}selected{% endif %}>
+                                {{ prof.apellido }} {{ prof.nombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div style="margin-top: 1.5rem; display: flex; gap: 10px;">
+                <button type="submit" class="btn-submit"><i class="fas fa-save"></i> Guardar Cambios</button>
+                <a href="{{ url_for('admin_asignaturas') }}" class="btn-cancel"><i class="fas fa-times"></i> Cancelar</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

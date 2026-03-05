@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Administradores{% endblock %}
+
+{% block content %}
+    <h2>Gestión de Personal Administrativo</h2>
+
+    <div class="form-container">
+        <h3><i class="fas fa-user-shield"></i> Registrar Nuevo Administrador</h3>
+        
+        <form method="POST" action="{{ url_for('crear_administrador') }}" class="crud-form" autocomplete="off">
+            
+            <h4 class="form-section-title">Credenciales de Acceso</h4>
+            
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="cedula">Cédula (Usuario) <span style="color:red">*</span></label>
+                    <input type="text" id="cedula" name="cedula" 
+                           placeholder="Ej: 099..." required 
+                           maxlength="10" minlength="10" pattern="[0-9]*"
+                           oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                </div>
+                <div class="form-group">
+                    <label for="password">Contraseña <span style="color:red">*</span></label>
+                    <input type="password" id="password" name="password" placeholder="Contraseña segura" required autocomplete="new-password">
+                </div>
+            </div>
+
+            <h4 class="form-section-title">Datos Personales</h4>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="nombre">Nombres <span style="color:red">*</span></label>
+                    <input type="text" id="nombre" name="nombre" required>
+                </div>
+                <div class="form-group">
+                    <label for="apellido">Apellidos <span style="color:red">*</span></label>
+                    <input type="text" id="apellido" name="apellido" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Correo Electrónico <span style="color:red">*</span></label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="cargo">Cargo / Rol</label>
+                    <input type="text" id="cargo" name="cargo" placeholder="Ej: Secretaria, Rector, Inspector">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-submit" style="margin-top: 25px;">
+                <i class="fas fa-save"></i> Crear Administrador
+            </button>
+        </form>
+    </div>
+
+    <hr>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3><i class="fas fa-users-cog"></i> Listado de Administradores</h3>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="tableSearch" placeholder="Buscar...">
+        </div>
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Cédula</th>
+                <th>Nombre</th>
+                <th>Cargo</th>
+                <th>Email</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for admin in administradores %}
+            <tr>
+                <td>{{ admin.cedula }}</td>
+                <td>{{ admin.apellido }} {{ admin.nombre }}</td>
+                <td>
+                    <span style="background-color: #e8eaf6; color: #283593; padding: 2px 8px; border-radius: 4px; font-size: 0.9em; font-weight: bold;">
+                        {{ admin.cargo }}
+                    </span>
+                </td>
+                <td>{{ admin.email }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('eliminar_administrador', id_admin=admin.id) }}" class="form-eliminar" style="display:inline;" onsubmit="return confirm('¿Estás seguro de eliminar a este administrador?');">
+                        <button type="submit" class="btn-delete" title="Eliminar">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 2rem; color: #666;">
+                    No hay otros administradores registrados.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        document.getElementById('tableSearch').addEventListener('keyup', function() {
+            var value = this.value.toLowerCase();
+            var rows = document.querySelectorAll('.data-table tbody tr');
+            rows.forEach(function(row) {
+                row.style.display = row.textContent.toLowerCase().indexOf(value) > -1 ? "" : "none";
+            });
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Enviar Notificación{% endblock %}
+
+{% block content %}
+    <h2><i class="fas fa-paper-plane"></i> Enviar Nueva Notificación</h2>
+    
+    <div style="background-color: #e8f5e9; color: #2e7d32; padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #2e7d32;">
+        <i class="fas fa-info-circle"></i> <strong>Nota:</strong> Las notificaciones se enviarán inmediatamente al panel de los destinatarios seleccionados.
+    </div>
+
+    <div class="form-container">
+        <form method="POST" action="{{ url_for('crear_notificacion') }}" class="crud-form">
+            
+            <h4 style="border-bottom: 1px solid #eee; padding-bottom: 5px; color: #666; margin-bottom: 15px;">1. Contenido</h4>
+            
+            <div class="form-row-single">
+                <label class="form-label" for="titulo">Asunto / Título:</label>
+                <input type="text" id="titulo" name="titulo" required placeholder="Ej. Reunión de Padres de Familia" autocomplete="off">
+            </div>
+            
+            <div class="form-row-single">
+                <label class="form-label" for="descripcion">Mensaje:</label>
+                <textarea id="descripcion" name="descripcion" rows="5" required placeholder="Escribe los detalles aquí..." style="resize: vertical; font-family: inherit;"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div style="flex: 1; margin-right: 10px;">
+                    <label class="form-label" for="tipo_notificacion">Tipo:</label>
+                    <select id="tipo_notificacion" name="tipo_notificacion" required>
+                        <option value="General">📢 General / Aviso</option>
+                        <option value="Reunión">🤝 Reunión</option>
+                        <option value="Evento">🎉 Evento / Actividad</option>
+                        <option value="Académico">🎓 Tutoría / Académico</option>
+                        <option value="Tarea">📝 Tarea</option>
+                    </select>
+                </div>
+                <div style="flex: 1;">
+                    <label class="form-label" for="lugar">Lugar (Opcional):</label>
+                    <input type="text" id="lugar" name="lugar" placeholder="Ej. Aula Magna, Zoom">
+                </div>
+            </div>
+
+            <h4 style="border-bottom: 1px solid #eee; padding-bottom: 5px; color: #666; margin-bottom: 15px; margin-top: 30px;">2. Destinatarios</h4>
+            
+            <div class="form-row-single">
+                <label class="form-label" for="curso_select">Seleccionar Curso:</label>
+                <select id="curso_select" name="curso_id" onchange="cargarDestinatariosPorCurso(this.value)" required>
+                    <option value="">-- Seleccione un curso para ver alumnos --</option>
+                    {% for curso in cursos %}
+                        <option value="{{ curso.id }}">{{ curso.grado }} ({{ curso.anio_lectivo }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-row" style="display: flex; gap: 20px; margin-top: 20px;">
+                <div id="estudiantes_list" class="destinatario-box" style="flex: 1;">
+                    <div class="box-header">
+                        <span>Estudiantes</span>
+                        <label><input type="checkbox" onclick="toggleAll(this, 'destinatarios_estudiante')"> Todos</label>
+                    </div>
+                    <div id="contenedor_estudiantes" class="box-content">
+                        <p class="empty-msg">Seleccione un curso primero.</p>
+                    </div>
+                </div>
+
+                <div id="representantes_list" class="destinatario-box" style="flex: 1;">
+                    <div class="box-header">
+                        <span>Representantes</span>
+                        <label><input type="checkbox" onclick="toggleAll(this, 'destinatarios_representante')"> Todos</label>
+                    </div>
+                    <div id="contenedor_representantes" class="box-content">
+                        <p class="empty-msg">Seleccione un curso primero.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem;">
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-paper-plane"></i> Enviar Notificación Ahora
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <style>
+        .destinatario-box { border: 1px solid #ccc; border-radius: 5px; overflow: hidden; }
+        .box-header { 
+            background-color: #f1f1f1; padding: 10px 15px; border-bottom: 1px solid #ccc; font-weight: bold; 
+            display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;
+        }
+        .box-content { max-height: 300px; min-height: 100px; overflow-y: auto; padding: 10px; background: #fff; }
+        .check-item { display: flex; align-items: center; margin-bottom: 8px; cursor: pointer; font-size: 0.9rem; }
+        .check-item input { margin-right: 10px; }
+        .empty-msg { color: #999; text-align: center; padding: 20px; font-size: 0.8rem; }
+    </style>
+
+    <script>
+        async function cargarDestinatariosPorCurso(cursoId) {
+            if (!cursoId) return;
+
+            const divEst = document.getElementById('contenedor_estudiantes');
+            const divRep = document.getElementById('contenedor_representantes');
+            
+            divEst.innerHTML = '<p class="empty-msg">Cargando...</p>';
+            divRep.innerHTML = '<p class="empty-msg">Cargando...</p>';
+
+            try {
+                const response = await fetch(`/api/obtener_detalles_curso/${cursoId}`);
+                const data = await response.json();
+
+                // Llenar Estudiantes
+                divEst.innerHTML = data.estudiantes.length > 0 
+                    ? data.estudiantes.map(e => `
+                        <label class="check-item">
+                            <input type="checkbox" name="destinatarios_estudiante" value="usuario_${e.usuario_id}">
+                            ${e.apellido} ${e.nombre}
+                        </label>`).join('')
+                    : '<p class="empty-msg">No hay estudiantes.</p>';
+
+                // Llenar Representantes
+                divRep.innerHTML = data.representantes.length > 0 
+                    ? data.representantes.map(r => `
+                        <label class="check-item">
+                            <input type="checkbox" name="destinatarios_representante" value="usuario_${r.usuario_id}">
+                            ${r.apellido} ${r.nombre}
+                        </label>`).join('')
+                    : '<p class="empty-msg">No hay representantes.</p>';
+
+            } catch (error) {
+                console.error("Error:", error);
+                alert("No se pudieron cargar los destinatarios.");
+            }
+        }
+
+        function toggleAll(source, name) {
+            const checkboxes = document.getElementsByName(name);
+            checkboxes.forEach(cb => cb.checked = source.checked);
+        }
+    </script>
+{% endblock %}

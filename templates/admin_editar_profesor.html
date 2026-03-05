@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Profesor{% endblock %}
+
+{% block content %}
+<h2>
+    <i class="fas fa-user-edit"></i>
+    Editar Profesor: {{ profesor.nombre }} {{ profesor.apellido }}
+</h2>
+
+<div class="form-container">
+    <form id="editProfesorForm" method="POST"
+          action="{{ url_for('editar_profesor', id_profesor=profesor.id) }}"
+          class="crud-form">
+
+        <h4 class="form-section-title">Datos Personales</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Nombres</label>
+                <input type="text" name="nombre" required value="{{ profesor.nombre }}">
+            </div>
+
+            <div class="form-group">
+                <label>Apellidos</label>
+                <input type="text" name="apellido" required value="{{ profesor.apellido }}">
+            </div>
+
+            <div class="form-group">
+                <label>Cédula</label>
+                <input type="text" name="cedula" class="solo-numeros" required
+                       maxlength="10" minlength="10" 
+                       value="{{ profesor.cedula }}">
+            </div>
+
+            <div class="form-group">
+                <label>Género</label>
+                <select name="genero" required>
+                    <option value="">-- Seleccione --</option>
+                    <option value="Masculino" {% if profesor.genero == 'Masculino' %}selected{% endif %}>Masculino</option>
+                    <option value="Femenino" {% if profesor.genero == 'Femenino' %}selected{% endif %}>Femenino</option>
+                    <option value="Otro" {% if profesor.genero == 'Otro' %}selected{% endif %}>Otro</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Fecha de Nacimiento</label>
+                <input type="date" name="fecha_nacimiento"
+                       value="{{ profesor.fecha_nacimiento }}">
+            </div>
+        </div>
+
+        <h4 class="form-section-title">Información de Contacto</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Correo Institucional</label>
+                <input type="email" name="email" required value="{{ profesor.email }}">
+            </div>
+
+            <div class="form-group">
+                <label>Teléfono</label>
+                <input type="text" name="telefono" class="solo-numeros" 
+                       maxlength="10" value="{{ profesor.telefono or '' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Dirección Domiciliaria</label>
+                <input type="text" name="direccion" value="{{ profesor.direccion or '' }}">
+            </div>
+        </div>
+
+        <h4 class="form-section-title">Formación Académica</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Título Profesional</label>
+                <input type="text" name="titulo_profesional"
+                       value="{{ profesor.titulo_profesional or '' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Nivel de Formación</label>
+                <select name="nivel_formacion">
+                    <option value="">-- Seleccione --</option>
+                    <option value="Superior" {% if profesor.nivel_formacion == 'Superior' %}selected{% endif %}>Superior</option>
+                    <option value="Maestría" {% if profesor.nivel_formacion == 'Maestría' %}selected{% endif %}>Maestría</option>
+                    <option value="Doctorado" {% if profesor.nivel_formacion == 'Doctorado' %}selected{% endif %}>Doctorado</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Especialidad</label>
+                <input type="text" name="especialidad"
+                       value="{{ profesor.especialidad or '' }}">
+            </div>
+        </div>
+
+        <h4 class="form-section-title">Información Laboral</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Años de Experiencia</label>
+                <input type="number" name="experiencia_laboral" min="0"
+                       value="{{ profesor.experiencia_laboral or 0 }}">
+            </div>
+
+            <div class="form-group">
+                <label>Tipo de Contrato</label>
+                <select name="tipo_contrato" required>
+                    <option value="">-- Seleccione --</option>
+                    <option value="Nombramiento" {% if profesor.tipo_contrato == 'Nombramiento' %}selected{% endif %}>Nombramiento</option>
+                    <option value="Contrato" {% if profesor.tipo_contrato == 'Contrato' %}selected{% endif %}>Contrato</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Fecha de Contratación</label>
+                <input type="date" name="fecha_contratacion"
+                       value="{{ profesor.fecha_contratacion }}">
+            </div>
+        </div>
+
+        <div style="margin-top: 25px; display: flex; gap: 10px;">
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-save"></i> Guardar Cambios
+            </button>
+
+            <a href="{{ url_for('admin_profesores') }}" class="btn-cancel">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const inputsNumericos = document.querySelectorAll('.solo-numeros');
+
+    inputsNumericos.forEach(input => {
+        // Bloquear letras al escribir
+        input.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Bloquear letras al pegar texto
+        input.addEventListener('paste', function(e) {
+            const pastedData = e.clipboardData.getData('text');
+            if (!/^\d+$/.test(pastedData)) {
+                e.preventDefault();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Materias{% endblock %}
+
+{% block content %}
+    <h2>Gestión de Materias y Asignaturas</h2>
+
+    <div class="form-container">
+        <h3><i class="fas fa-book"></i> Crear Nueva Materia</h3>
+        
+        <form method="POST" action="{{ url_for('crear_asignatura') }}" class="crud-form">
+            <h4 class="form-section-title">Datos de la Materia</h4>
+            
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="nombre">Nombre de la Materia <span style="color:red">*</span></label>
+                    <input type="text" id="nombre" name="nombre" placeholder="Ej. Matemáticas, Lengua y Literatura" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tipo">Tipo de Área <span style="color:red">*</span></label>
+                    <select id="tipo" name="tipo" required>
+                        <option value="Basica">📘 Básica </option>
+                        <option value="Ingles">🇺🇸 Inglés / Idiomas</option>
+                        <option value="Cultura Fisica">⚽ Cultura Física / Deportes</option>
+                        <option value="Informatica">💻 Informática / Computación</option>
+                        <option value="ECA">🎨 Educación Cultural y Artística</option>
+                        <option value="Valores">🤝 Desarrollo Humano / Valores</option>
+                    </select>
+                </div>
+            </div>
+            
+            <h4 class="form-section-title">Asignación </h4>
+            
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="curso_id">Curso / Grado <span style="color:red">*</span></label>
+                    <select id="curso_id" name="curso_id" required>
+                        <option value="">-- Seleccione el Grado --</option>
+                        {% for curso in cursos %}
+                            <option value="{{ curso.id }}">{{ curso.grado }} ({{ curso.anio_lectivo }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="profesor_id">Docente Encargado <span style="color:red">*</span></label>
+                    <select id="profesor_id" name="profesor_id" required>
+                        <option value="">-- Seleccione Docente --</option>
+                        {% for prof in profesores %}
+                            <option value="{{ prof.id }}">{{ prof.apellido }} {{ prof.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-submit" style="margin-top: 25px;">
+                <i class="fas fa-save"></i> Guardar Materia
+            </button>
+        </form>
+    </div>
+
+    <hr>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3><i class="fas fa-list-ul"></i> Malla Curricular Actual</h3>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="tableSearch" placeholder="Buscar materia o docente...">
+        </div>
+    </div>
+
+    {% for grado, lista in asignaturas_agrupadas.items() %}
+    <div class="grado-container" style="margin-bottom: 2.5rem;">
+        <h4 style="background: #f1f3f5; padding: 12px; border-left: 5px solid #28a745; color: #333; display: flex; justify-content: space-between; align-items: center;">
+            <span><i class="fas fa-graduation-cap"></i> {{ grado | capitalize }}</span>
+            <span style="font-size: 0.8em; color: #666; font-weight: normal;">Carga: {{ lista|length }} materias</span>
+        </h4>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Materia</th>
+                    <th>Área/Tipo</th>
+                    <th>Docente</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for asig in lista %}
+                <tr>
+                    <td style="font-weight: bold; color: #003366;">{{ asig.nombre }}</td>
+                    <td>
+                        {% if asig.tipo == 'Basica' %}<span style="background:#e3f2fd; color:#1565c0; padding:3px 8px; border-radius:10px; font-size:0.85em; font-weight:bold;">Básica</span>
+                        {% elif asig.tipo == 'Ingles' %}<span style="background:#fce4ec; color:#880e4f; padding:3px 8px; border-radius:10px; font-size:0.85em; font-weight:bold;">Inglés</span>
+                        {% elif asig.tipo == 'Cultura Fisica' %}<span style="background:#fff3e0; color:#e65100; padding:3px 8px; border-radius:10px; font-size:0.85em; font-weight:bold;">Deportes</span>
+                        {% elif asig.tipo == 'Informatica' %}<span style="background:#e0f2f1; color:#00695c; padding:3px 8px; border-radius:10px; font-size:0.85em; font-weight:bold;">Computación</span>
+                        {% else %}<span style="background:#f3e5f5; color:#4a148c; padding:3px 8px; border-radius:10px; font-size:0.85em; font-weight:bold;">{{ asig.tipo }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ asig.profesor_nombre }}</td>
+                    <td style="white-space: nowrap;">
+                        <a href="{{ url_for('editar_asignatura', id_asignatura=asig.id) }}" class="btn-edit" title="Editar"><i class="fas fa-pen"></i></a>
+                        <form method="POST" action="{{ url_for('eliminar_asignatura', id_asignatura=asig.id) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar esta materia?');">
+                            <button type="submit" class="btn-delete" title="Eliminar"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem; color: #666;">
+        <i class="fas fa-info-circle"></i> No hay materias registradas en la malla curricular.
+    </div>
+    {% endfor %}
+
+    <script>
+        document.getElementById('tableSearch').addEventListener('keyup', function() {
+            var value = this.value.toLowerCase();
+            
+            // Filtra en todas las tablas
+            document.querySelectorAll('.data-table tbody tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(value) ? "" : "none";
+            });
+
+            // Oculta el contenedor del grado si no hay materias visibles dentro
+            document.querySelectorAll('.grado-container').forEach(container => {
+                const visibleRows = Array.from(container.querySelectorAll('tbody tr')).some(tr => tr.style.display !== 'none');
+                container.style.display = visibleRows ? '' : 'none';
+            });
+        });
+    </script>
+{% endblock %}

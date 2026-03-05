@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}UEDFOO Sistema{% endblock %}</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_styles.css') }}">
+
+    <style>
+        :root {
+            --primary-color: #004488;
+            --primary-hover: #003366;
+            --secondary-color: #f5f5f5;
+            --text-color: #333;
+        }
+        
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        @media (max-width: 768px) {
+            .menu-toggle { display: block; }
+            .nav-links { display: none; width: 100%; flex-direction: column; }
+            .nav-links.active { display: flex; }
+        }
+    </style>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+    {% block admin_navbar %}
+    <nav class="admin-navbar">
+        <div class="logo-container" style="display: flex; align-items: center; justify-content: space-between; width: auto;">
+            <div class="logo">
+                <img src="{{ url_for('static', filename='images/ICONO.png') }}" alt="Logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/40x40/ffffff/0d47a1?text=U';">
+                <span>UEDFOO</span>
+            </div>
+            
+            <button id="mobile-menu" class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <ul class="nav-links" id="nav-links">
+            {% if session.rol == 'administrador' %}
+                
+                <li><a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+                    <i class="fas fa-home"></i> Inicio
+                </a></li>
+
+                <li><a href="{{ url_for('admin_administradores') }}" class="{% if 'administradores' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-user-shield"></i> Admins
+                </a></li>
+                
+                <li><a href="{{ url_for('admin_profesores') }}" class="{% if 'profesor' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-chalkboard-teacher"></i> Docentes
+                </a></li>
+
+                <li><a href="{{ url_for('admin_representantes') }}" class="{% if 'representante' in request.endpoint and 'estudiante' not in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-users"></i> Padres
+                </a></li>
+                
+                <li><a href="{{ url_for('admin_cursos') }}" class="{% if 'curso' in request.endpoint and 'asignatura' not in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-graduation-cap"></i> Cursos
+                </a></li>
+
+                <li><a href="{{ url_for('admin_asignaturas') }}" class="{% if 'asignatura' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-book"></i> Materias
+                </a></li>
+                
+                <li><a href="{{ url_for('admin_estudiantes') }}" class="{% if 'estudiante' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-user-graduate"></i> Alumnos
+                </a></li>
+
+                <li><a href="{{ url_for('admin_notificaciones') }}" class="{% if 'notificaciones' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-bell"></i> Avisos
+                </a></li>
+
+            {% elif session.rol in ['estudiante', 'representante', 'profesor'] %}
+                <li><a href="{{ url_for('dashboard_router') }}" class="active">
+                    <i class="fas fa-home"></i> Mi Panel
+                </a></li>
+            {% endif %}
+            
+            {% if session.id_usuario %}
+                <li>
+                    <a href="{{ url_for('logout') }}" class="btn-logout" style="background-color: #d32f2f; padding: 8px 15px; border-radius: 4px; color: white;">
+                        <i class="fas fa-sign-out-alt"></i> Salir
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endblock %}
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div id="flash-messages-container">
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {% if category == 'success' %}<i class="fas fa-check-circle"></i>
+                        {% elif category == 'danger' %}<i class="fas fa-exclamation-triangle"></i>
+                        {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        const menuToggle = document.getElementById('mobile-menu');
+        const navLinks = document.getElementById('nav-links');
+
+        if (menuToggle) {
+            menuToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+        }
+
+        setTimeout(function() {
+            const flashContainer = document.getElementById('flash-messages-container');
+            if (flashContainer) {
+                flashContainer.style.transition = "opacity 0.5s ease";
+                flashContainer.style.opacity = "0";
+                setTimeout(() => flashContainer.remove(), 500);
+            }
+        }, 4000);
+    </script>
+    
+</body>
+</html>

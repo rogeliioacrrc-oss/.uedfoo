@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Estudiante{% endblock %}
+
+{% block content %}
+<h2><i class="fas fa-user-edit"></i> Editar Estudiante: {{ estudiante['nombre'] }} {{ estudiante['apellido'] }}</h2>
+
+<div class="form-container">
+    <form method="POST"
+          action="{{ url_for('editar_estudiante', id_estudiante=estudiante['id']) }}"
+          class="crud-form"
+          autocomplete="off">
+
+        <h4 class="form-section-title">Datos Personales</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label for="nombre">Nombres <span style="color:red">*</span></label>
+                <input type="text" id="nombre" name="nombre"
+                       value="{{ estudiante['nombre'] }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="apellido">Apellidos <span style="color:red">*</span></label>
+                <input type="text" id="apellido" name="apellido"
+                       value="{{ estudiante['apellido'] }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="cedula">Cédula (Usuario) <span style="color:red">*</span></label>
+                <input type="text" id="cedula" name="cedula"
+                       value="{{ estudiante['cedula'] }}"
+                       required maxlength="10" minlength="10"
+                       pattern="[0-9]*"
+                       oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+            </div>
+
+            <div class="form-group">
+                <label for="fecha_nacimiento">Fecha de Nacimiento <span style="color:red">*</span></label>
+                <input type="date" id="fecha_nacimiento" name="fecha_nacimiento"
+                       value="{{ estudiante['fecha_nacimiento'] }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Correo Electrónico <span style="color:red">*</span></label>
+                <input type="email" id="email" name="email"
+                       value="{{ estudiante['email'] }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="direccion">Dirección Domiciliaria</label>
+                <input type="text" id="direccion" name="direccion"
+                       value="{{ estudiante['direccion'] or '' }}">
+            </div>
+        </div>
+
+        <h4 class="form-section-title">Información Académica</h4>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label for="representante_input">Representante <span style="color:red">*</span></label>
+                <input type="text" 
+                       id="representante_input" 
+                       list="lista_representantes" 
+                       placeholder="Escriba apellido o nombre..."
+                       value="{{ estudiante['apellido_rep'] }} {{ estudiante['nombre_rep'] }} (C.I: {{ estudiante['cedula_rep'] }})" 
+                       autocomplete="off"
+                       required>
+                
+                <datalist id="lista_representantes">
+                    {% for rep in representantes %}
+                    <option data-id="{{ rep['id'] }}" value="{{ rep['apellido'] }} {{ rep['nombre'] }} (C.I: {{ rep['cedula'] }})"></option>
+                    {% endfor %}
+                </datalist>
+
+                <input type="hidden" id="id_representante" name="id_representante" value="{{ estudiante['representante_id'] }}">
+            </div>
+
+            <div class="form-group">
+                <label for="curso_id">Curso Asignado</label>
+                <select id="curso_id" name="curso_id">
+                    <option value="">-- Sin asignar --</option>
+                    {% for curso in cursos %}
+                        <option value="{{ curso['id'] }}"
+                            {% if curso['id'] == estudiante['curso_id'] %}selected{% endif %}>
+                            {{ curso['grado'] }} ({{ curso['anio_lectivo'] or '' }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="seccion-botones" style="display: flex; gap: 10px; margin-top: 20px;">
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-save"></i> Guardar Cambios
+            </button>
+            
+            <a href="{{ url_for('admin_estudiantes') }}" class="btn-cancel">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.getElementById('representante_input').addEventListener('input', function () {
+    const inputVal = this.value;
+    const options = document.querySelectorAll('#lista_representantes option');
+    const idHidden = document.getElementById('id_representante');
+    
+    let encontrado = false;
+    options.forEach(option => {
+        if (option.value === inputVal) {
+            idHidden.value = option.dataset.id;
+            encontrado = true;
+        }
+    });
+    
+    if (!encontrado) {
+        idHidden.value = "";
+    }
+});
+</script>
+{% endblock %}

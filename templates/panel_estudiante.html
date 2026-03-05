@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del Estudiante | UEDFOO</title>
+    <script src="https://kit.fontawesome.com/c6c39f0417.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f7f9fb; }
+        
+        .noti-urgente { border-left: 6px solid #ef4444; background-color: #fef2f2; }
+        .noti-aviso { border-left: 6px solid #f59e0b; background-color: #fffbeb; }
+        .noti-info { border-left: 6px solid #3b82f6; background-color: #eff6ff; }
+        .noti-leida { border-left: 6px solid #d1d5db; background-color: #f9fafb; opacity: 0.8; }
+        
+        .notification-card { transition: all 0.2s ease-in-out; }
+        .notification-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+    
+    <header class="text-white shadow-md" style="background-color: #003366;">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <img src="{{ url_for('static', filename='images/ICONO.png') }}" alt="Logo" class="h-12 w-12 bg-white rounded-full p-1 object-contain">
+                <div class="flex flex-col">
+                    <span class="text-xl font-bold tracking-wider leading-tight">UEDFOO</span>
+                    <span class="text-xs font-light opacity-90 uppercase tracking-widest">Panel de Estudiante</span>
+                </div>
+            </div>
+            <nav>
+                <a href="{{ url_for('logout') }}" class="px-4 py-2 bg-red-600 rounded text-sm font-bold hover:bg-red-700 transition shadow-sm">
+                    <i class="fas fa-sign-out-alt mr-1"></i> Salir
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <script>
+                Swal.fire({
+                  title: '{{ "¡Éxito!" if category == "success" else "Aviso" }}',
+                  text: '{{ message }}',
+                  icon: '{{ category }}',
+                  confirmButtonColor: '#003366',
+                  confirmButtonText: 'Aceptar'
+                });
+              </script>
+
+              <div id="alert-box" class="mb-6 p-4 rounded-lg flex justify-between items-center shadow-sm transition-opacity duration-500 
+                  {% if category == 'success' %} bg-green-100 text-green-800 border-l-4 border-green-500 
+                  {% else %} bg-red-100 text-red-800 border-l-4 border-red-500 {% endif %}">
+                <div class="flex items-center">
+                    <i class="fas {% if category == 'success' %} fa-check-circle {% else %} fa-exclamation-circle {% endif %} mr-3 text-xl"></i>
+                    <span class="font-medium">{{ message }}</span>
+                </div>
+                <button onclick="document.getElementById('alert-box').remove()" class="text-xl font-bold ml-4">&times;</button>
+              </div>
+
+              <script>
+                setTimeout(function() {
+                    const alertBox = document.getElementById('alert-box');
+                    if (alertBox) {
+                        alertBox.style.opacity = '0';
+                        setTimeout(() => alertBox.remove(), 500);
+                    }
+                }, 5000);
+              </script>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="bg-white p-6 rounded-xl shadow-lg mb-8 border-l-8 border-[#003366]">
+            <h1 class="text-3xl font-extrabold text-gray-900">
+                ¡Bienvenido, 
+                <span class="text-[#003366]">
+                    {% if datos_especificos %}
+                        {{ datos_especificos.nombre }} {{ datos_especificos.apellido }}
+                    {% else %}
+                        {{ nombre_usuario }}
+                    {% endif %}
+                </span>!
+            </h1>
+            <p class="text-gray-500 mt-1 italic">Revisa tus asignaturas y notificaciones para el periodo académico 2026.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                    <h2 class="text-xl font-bold text-[#003366] border-b pb-3 mb-4"><i class="fas fa-user-circle mr-2"></i>Mi Perfil</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-xs text-gray-400 uppercase font-bold">Dirección:</p>
+                            <p class="text-gray-800 font-medium italic"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>{{ datos_especificos.direccion | default('No registrada', true) }}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-400 uppercase font-bold">Curso Actual:</p>
+                            <p class="text-xl font-black text-[#003366] bg-blue-50 px-3 py-1 rounded-lg inline-block">{{ datos_especificos.grado | default('No asignado', true) }}</p>
+                        </div>
+                    </div>
+
+                    <h2 class="text-xl font-bold text-[#003366] border-b pb-3 mt-8 mb-4"><i class="fas fa-book mr-2"></i>Mis Asignaturas</h2>
+                    {% if asignaturas %}
+                        <div class="space-y-3">
+                            {% for asig in asignaturas %}
+                                <div class="p-3 bg-white border border-gray-100 rounded-lg hover:bg-blue-50 transition-colors shadow-sm">
+                                    <p class="font-bold text-gray-800">{{ asig.nombre }}</p>
+                                    <p class="text-xs text-blue-600 font-semibold uppercase tracking-wider">Prof: {{ asig.profe }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-gray-400 text-sm italic text-center py-4">Sin materias asignadas.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                <div class="flex justify-between items-center border-b pb-3 mb-6">
+                    <h2 class="text-xl font-bold text-[#003366]"><i class="fas fa-bell mr-2"></i>Notificaciones</h2>
+                    <span class="text-xs font-bold bg-gray-100 text-gray-500 px-3 py-1 rounded-full">{{ notificaciones|length }} TOTAL</span>
+                </div>
+                
+                <div class="space-y-4">
+                    {% for noti in notificaciones %}
+                        <div class="notification-card relative group p-4 rounded-xl border transition-all flex justify-between items-start 
+                            {% if noti.leida %} noti-leida 
+                            {% elif noti.prioridad == 'urgente' %} noti-urgente 
+                            {% elif noti.prioridad == 'aviso' %} noti-aviso 
+                            {% else %} noti-info {% endif %}">
+                            
+                            <div class="flex-grow pr-4">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-bold text-lg {% if noti.leida %} text-gray-500 {% else %} text-gray-900 {% endif %}">
+                                        {{ noti.titulo }}
+                                    </h3>
+                                    {% if not noti.leida %}
+                                        <span class="flex h-2 w-2">
+                                            <span class="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-blue-400 opacity-75"></span>
+                                            <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span>
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1 mb-4">{{ noti.descripcion }}</p>
+                                
+                                <div class="flex items-center gap-4">
+                                    <a href="{{ url_for('ver_notificacion', id_notificacion=noti.id) }}" 
+                                       class="inline-block px-4 py-1.5 bg-[#003366] text-white text-xs font-bold rounded-lg hover:bg-blue-800 transition shadow-sm">
+                                        Ver Detalles
+                                    </a>
+                                    <span class="text-[10px] text-gray-400 font-medium italic"><i class="far fa-clock mr-1"></i>{{ noti.fecha_creacion }}</span>
+                                </div>
+                            </div>
+
+                            <form action="{{ url_for('eliminar_notificacion_estudiante', id=noti.id) }}" method="POST" class="shrink-0">
+                                <button type="submit" 
+                                        onclick="return confirm('¿Deseas eliminar permanentemente esta notificación?');"
+                                        class="text-gray-300 hover:text-red-500 transition-colors p-2" 
+                                        title="Eliminar">
+                                    <i class="fas fa-times-circle text-2xl"></i>
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-20 text-gray-400">
+                            <i class="fas fa-inbox text-5xl mb-4 opacity-10"></i>
+                            <p class="font-medium">No tienes mensajes nuevos en este momento.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-900 text-white py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm opacity-60 font-light">&copy; 2026 UEDFOO</p>
+        </div>
+    </footer>
+</body>
+</html>
